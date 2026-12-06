@@ -3,228 +3,2370 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>탐구로그 프로토타입</title>
+<title>탐구로그 · 3분 탐구 기록 프로토타입</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111827);--paper:light-dark(#fff,#182235);--ink:light-dark(#1a1a1a,#edf1f7);--mute:light-dark(#596273,#b0bacb);--line:light-dark(#d7dce4,#354258);--blue:light-dark(#174ea6,#8ab4f8);--blue2:light-dark(#edf3fc,#202f47);--hl:#f2cf5b;--hlbg:light-dark(#fff8df,#3a321b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:hidden}
-h1,h2,h3{font-weight:700;line-height:1.25;margin:0;text-wrap:balance}header{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
-header h1{font-size:28px}header .sub{font-size:14px;color:var(--mute)}nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:7px;font-weight:500;min-height:44px;display:flex;align-items:center}nav a[aria-current=page]{background:var(--blue);color:#fff}
-nav a:focus-visible,button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 48px}.note{font-size:14px;color:var(--mute);margin:0 0 16px}
-.sheet{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,3vw,28px)}.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}.bar h2{font-size:28px}.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
-select,input[type=text]{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);min-height:44px}.timer{font:700 26px/1 "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;background:var(--paper);border:1px solid var(--blue);color:var(--blue);padding:9px 14px;border-radius:7px;white-space:nowrap}.timer.over{border-color:var(--mute);color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:14px}.field label{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:6px}.field label small{font-weight:400;color:var(--mute);font-size:13px}
-textarea{width:100%;font:inherit;font-size:16px;min-height:92px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);resize:vertical}.cue{font-size:14px;color:var(--mute);margin-top:6px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
-button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:10px 18px;border-radius:7px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}button.ghost{background:transparent;color:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}button.small{min-height:44px;padding:8px 12px;font-size:14px}
-.hint{margin-top:16px;background:var(--hlbg);border-left:4px solid var(--hl);border-radius:6px;padding:14px 16px}.hint b{display:block;margin-bottom:4px}.hint .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.toast{margin-top:14px;padding:12px 14px;border-radius:7px;background:var(--blue2);color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:14px}.stat .n{font:700 clamp(24px,4vw,32px)/1.1 "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.stat .l{font-size:14px;color:var(--mute)}.meter{height:6px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
-table{width:100%;border-collapse:collapse;background:var(--paper);font-size:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:500}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.sel td{background:var(--blue2)}tbody tr{cursor:pointer}tbody tr:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
-.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--blue2);color:var(--blue);white-space:nowrap}.tag.no{background:transparent;border:1px solid var(--line);color:var(--mute)}.tag.flag{background:var(--hlbg);color:var(--ink)}.detail{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:16px}
-.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}.cmp div{background:var(--bg);border-radius:6px;padding:10px;font-size:14px}.cmp h4{margin:0 0 4px;font-size:14px;color:var(--mute)}.tl{list-style:none;margin:0;padding:0 0 0 28px;border-left:2px solid var(--blue);display:grid;gap:16px}.tl li{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:14px 16px}.tl li::before{content:"";position:absolute;left:-37px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--blue)}
-.tl .when{font-size:14px;color:var(--mute)}.tl .q{font-size:18px;font-weight:700;margin:4px 0}.tl mark{background:var(--hl);color:#1a1a1a;padding:0 3px;border-radius:3px}.lv{font-size:14px;font-weight:700;color:var(--blue)}.tl dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 10px;margin:8px 0 0;font-size:14px}.tl dt{color:var(--mute)}.tl dd{margin:0}.fb{margin-top:8px;font-size:14px;border-top:1px dashed var(--line);padding-top:8px}[hidden]{display:none!important}.scroll{overflow-x:auto}
-@media(max-width:760px){.grid,.cmp{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}nav{margin-left:0}}@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:14px}.stack td:empty{display:none}.bar h2{font-size:25px}}
-/* App shell and focused task layouts */
-header{position:fixed;inset:0 auto 0 0;width:210px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:24px 14px;background:var(--paper);border-right:1px solid var(--line);border-bottom:0;z-index:3}
-header>div{padding:0 8px 22px;border-bottom:1px solid var(--line)}header h1{font-size:24px}header .sub{margin-top:4px}
-nav{display:grid;gap:4px;margin:16px 0 0}nav a{justify-content:flex-start;padding:10px 12px}main{margin-left:210px;max-width:1320px;padding:28px clamp(20px,4vw,54px) 56px}.note{padding:10px 12px;background:var(--blue2);border-radius:7px;color:var(--ink)}
-.page-title{margin:20px 0 16px}.page-title h2{font-size:28px}.subject-select{display:flex;align-items:center;gap:10px;font-weight:500}.subject-select select{min-width:120px}
-.student-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.8fr);gap:16px;align-items:start}.writing-sheet{min-height:380px}.step-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}.step-head strong{display:block;font-size:18px}.step-head span{display:block;color:var(--mute);font-size:14px;margin-top:3px}progress{width:min(180px,38%);height:8px;accent-color:var(--blue)}
-.grid{grid-template-columns:minmax(0,1fr)}.field{padding:16px}.field:not(.active){display:none}.field.active{min-height:230px}.field textarea{min-height:142px}.step-actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.step-actions button[hidden]{display:none!important}.support-column{display:grid;gap:14px}.support-card{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:18px}.support-card h3{font-size:18px;margin:0 0 10px}.timer-card{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center}.timer-card h3{grid-column:1/-1}.timer-card label{font-size:14px;color:var(--mute)}.timer-card select{width:100%}.timer-card .timer{grid-column:1/-1;text-align:center;font-size:38px;padding:14px}.timer-card .cue{grid-column:1/-1;margin:0}.coach-card>.cue{margin:0 0 12px}.coach-card>button{width:100%}.coach-card .hint{font-size:14px}
-.teacher-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr);gap:16px;align-items:start}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stat{padding:16px}.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.section-heading h3{font-size:18px}.records-sheet{padding:18px}.records-sheet table{font-size:14px}.records-sheet th,.records-sheet td{padding:10px 8px}.records-sheet td:nth-child(3),.records-sheet td:nth-child(4){max-width:220px}.pager{display:flex;justify-content:center;align-items:center;gap:14px;padding-top:14px}.pager button{min-width:76px}.pager span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}.teacher-layout #detail{min-width:0}.teacher-layout .detail{margin-top:0}.detail h3{font-size:18px}.detail>p{margin:8px 0}.teacher-layout .cmp{grid-template-columns:1fr}.teacher-layout #detail:empty{display:none}
-.timeline-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.75fr);gap:16px;align-items:start}.timeline-layout .tl li{padding:16px}.timeline-layout .tl .q{font-size:17px}.rubric{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.rubric li{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px}.rubric b{font-size:14px}.rubric span{font-size:14px;color:var(--mute)}
-@media(max-width:900px){header{position:static;width:auto;display:block;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}header>div{display:flex;align-items:center;gap:10px;padding:0;border:0}header .sub{margin:0}nav{display:flex;overflow-x:auto;margin:10px 0 0}main{margin:0 auto}.student-layout,.teacher-layout,.timeline-layout{grid-template-columns:1fr}.support-column{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-layout #detail:not(:empty){margin-top:0}}
-@media(max-width:600px){header>div{align-items:flex-start;flex-direction:column;gap:0}header .sub{font-size:13px}nav{gap:2px}nav a{padding:8px 10px;font-size:14px;white-space:nowrap}main{padding:18px 14px 36px}.page-title{align-items:flex-start}.page-title h2{font-size:24px}.student-layout{gap:12px}.support-column{grid-template-columns:1fr}.timer-card{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:last-child{grid-column:1/-1}.records-sheet{padding:14px}.records-sheet td{font-size:14px}.tl{padding-left:24px}.tl li::before{left:-33px}.rubric-card{margin-bottom:8px}}
+:root {
+  color-scheme: light dark;
+
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --ink: #1a1d24;
+
+  --surface-subtle: #f0f3f7;
+  --border: #d6dde7;
+  --ink-muted: #525c6e;
+
+  --accent: #174ea6;
+  --accent-btn: #174ea6;
+  --accent-btn-hover: #123d84;
+  --accent-btn-ink: #ffffff;
+  --accent-tint: #eef4fc;
+  --accent-tint-ink: #174ea6;
+
+  --warn-ink: #7a4200;
+  --warn-border: #c98a1d;
+  --warn-bg: #fbf5e8;
+
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --header-h: 64px;
+  --max-w: 1200px;
+  --t-fast: 120ms ease-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13161b;
+    --surface: #191d24;
+    --ink: #e6eaf0;
+
+    --surface-subtle: #212630;
+    --border: #2c323f;
+    --ink-muted: #9aa3b2;
+
+    --accent: #7ba8ea;
+    --accent-btn: #2459b8;
+    --accent-btn-hover: #2e67cc;
+    --accent-btn-ink: #ffffff;
+    --accent-tint: #1e2838;
+    --accent-tint-ink: #9ac0f5;
+
+    --warn-ink: #d9ae5a;
+    --warn-border: #b8862d;
+    --warn-bg: #231f16;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #13161b;
+  --surface: #191d24;
+  --ink: #e6eaf0;
+  --surface-subtle: #212630;
+  --border: #2c323f;
+  --ink-muted: #9aa3b2;
+  --accent: #7ba8ea;
+  --accent-btn: #2459b8;
+  --accent-btn-hover: #2e67cc;
+  --accent-btn-ink: #ffffff;
+  --accent-tint: #1e2838;
+  --accent-tint-ink: #9ac0f5;
+  --warn-ink: #d9ae5a;
+  --warn-border: #b8862d;
+  --warn-bg: #231f16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 16px/1.55 "Noto Sans KR", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Top Navigation Bar (Editorial Top-Nav) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 32px);
+  min-height: var(--header-h);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.brand svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  font-size: 14px;
+  color: var(--ink-muted);
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.topnav {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+
+.topnav a:hover {
+  color: var(--ink);
+}
+
+.topnav a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.theme-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+
+.theme-btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+/* Main Workspace */
+main {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 20px clamp(16px, 3vw, 32px) 56px;
+}
+
+.demo-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 20px;
+}
+
+/* Standard Page Header */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-head h1 {
+  font-size: clamp(24px, 2.4vw, 30px);
+  letter-spacing: -0.02em;
+}
+
+.page-meta {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.subject-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Form Controls & Buttons */
+select,
+input[type="text"],
+textarea {
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+
+select,
+input[type="text"] {
+  min-height: 44px;
+  padding: 9px 12px;
+}
+
+select {
+  background: var(--surface);
+}
+
+textarea {
+  width: 100%;
+  min-height: 164px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+select:focus,
+input[type="text"]:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-btn);
+  background: var(--accent-btn);
+  color: var(--accent-btn-ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-btn-hover);
+  border-color: var(--accent-btn-hover);
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--border);
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--accent);
+}
+
+button.small {
+  font-size: 14px;
+  padding: 8px 14px;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* Surfaces */
+.sheet,
+.support-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.support-column {
+  display: grid;
+  gap: 16px;
+}
+
+.support-card {
+  padding: 20px;
+}
+
+.support-card h2 {
+  font-size: 18px;
+}
+
+.cue {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent-tint-ink);
+  white-space: nowrap;
+}
+
+.tag.no {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+
+.tag.flag {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.status-msg {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--accent-tint);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.status-msg.warn {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+/* #student */
+.student-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.step-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.step-tab {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-weight: 500;
+  justify-content: space-between;
+  text-align: left;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--border);
+}
+
+.step-tab:hover:not(:disabled) {
+  background: var(--accent-tint);
+  color: var(--accent-tint-ink);
+  border-color: var(--accent);
+}
+
+.step-tab[aria-selected="true"] {
+  background: var(--accent-btn);
+  color: var(--accent-btn-ink);
+  border-color: var(--accent-btn);
+  font-weight: 700;
+}
+
+.step-check {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.step-guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.step-guide {
+  font-size: 14px;
+  color: var(--ink-muted);
+  max-width: 65ch;
+}
+
+.step-req {
+  font-size: 13px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.field:not(.active) {
+  display: none;
+}
+
+.summary-strip {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.summary-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.summary-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+}
+
+.summary-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.summary-item:hover dt {
+  color: var(--accent);
+}
+
+.summary-item dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.summary-item dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.summary-item dd.empty {
+  color: var(--ink-muted);
+}
+
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.step-actions-right {
+  display: flex;
+  gap: 8px;
+}
+
+/* Timer & Coach */
+.timer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.timer-head select {
+  min-width: 88px;
+}
+
+.timer {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.timer.over {
+  color: var(--ink-muted);
+}
+
+.coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.coach-card .cue {
+  margin-bottom: 12px;
+}
+
+.coach-card > button {
+  width: 100%;
+}
+
+.hint {
+  margin-top: 16px;
+  background: var(--warn-bg);
+  border-left: 3px solid var(--warn-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  font-size: 15px;
+}
+
+.hint-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warn-ink);
+  margin-bottom: 4px;
+}
+
+.hint-source {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* #teacher: Unified Metric Strip (No 3-card AI dashboard bloat) */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.stat-cell {
+  padding: 14px 18px;
+}
+
+.stat-cell + .stat-cell {
+  border-left: 1px solid var(--border);
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.stat-val {
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+
+.stat-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--accent-btn);
+  color: var(--accent-btn-ink);
+  border-color: var(--accent-btn);
+  font-weight: 700;
+}
+
+.search-input {
+  width: min(280px, 100%);
+  background: var(--surface);
+}
+
+.teacher-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.records-sheet {
+  padding: 20px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-heading h2 {
+  font-size: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  text-align: left;
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+}
+
+td.num, th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+tbody tr {
+  cursor: pointer;
+  transition: background-color var(--t-fast);
+}
+
+tbody tr:hover td {
+  background: var(--surface-subtle);
+}
+
+tbody tr.sel td {
+  background: var(--accent-tint);
+}
+
+tbody tr:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.q-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fb-state {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.fb-state.done {
+  color: var(--accent);
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.pager-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pager span {
+  font-size: 14px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Detail Panel */
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-head h3 {
+  font-size: 18px;
+}
+
+.detail-meta {
+  font-size: 14px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.cmp-wrap {
+  margin-top: 16px;
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.cmp-wrap.flagged {
+  border-left: 3px solid var(--warn-border);
+}
+
+.cmp-hint {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.cmp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cmp-col h4 {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.cmp-col.after h4 {
+  color: var(--accent);
+}
+
+.cmp-col p {
+  font-size: 14px;
+}
+
+.detail-dl {
+  margin: 16px 0 0;
+  display: grid;
+  gap: 12px;
+}
+
+.detail-dl-row {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.detail-dl-row dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+.detail-dl-row dd {
+  margin: 0;
+  font-size: 14px;
+}
+
+.fb-box {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.fb-box label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.fb-box textarea {
+  min-height: 76px;
+}
+
+.fb-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* #timeline */
+.qchart-sheet {
+  margin-bottom: 20px;
+  padding: 20px;
+}
+
+.qchart {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.qbar {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  height: 76px;
+}
+
+.qbar i {
+  flex: 1;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.qbar i.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.qlab {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.qlab span {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.qlab .tag {
+  justify-self: start;
+}
+
+.timeline-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.75fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.tl {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 28px;
+  border-left: 2px solid var(--accent);
+  display: grid;
+  gap: 16px;
+}
+
+.tl li {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.tl li::before {
+  content: "";
+  position: absolute;
+  left: -35px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+}
+
+.tl li.lv3::before {
+  background: var(--accent);
+}
+
+.tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.tl-lv {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.tl .q {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 8px 0 10px;
+  max-width: 65ch;
+}
+
+.tl mark {
+  background: var(--warn-bg);
+  color: var(--ink);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.tl dl {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.tl dt {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.tl dd {
+  margin: 0;
+}
+
+.tl .fb {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 14px;
+}
+
+.rubric {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.rubric li {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: grid;
+  gap: 3px;
+}
+
+.rubric b {
+  font-size: 14px;
+}
+
+.rubric span {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .student-layout,
+  .teacher-layout,
+  .timeline-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .support-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cmp {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .topnav {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .topnav a {
+    padding: 8px 6px;
+    font-size: 14px;
+    border-bottom: 0;
+    border-radius: var(--radius-md);
+  }
+
+  .topnav a[aria-current="page"] {
+    background: var(--accent-tint);
+    color: var(--accent-tint-ink);
+  }
+
+  main {
+    padding: 16px 14px 40px;
+  }
+
+  .sheet,
+  .support-card,
+  .records-sheet,
+  .qchart-sheet {
+    padding: 16px;
+  }
+
+  .step-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary-list {
+    grid-template-columns: 1fr;
+  }
+
+  .support-column {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-cell + .stat-cell {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .qchart {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stack thead {
+    display: none;
+  }
+
+  .stack tr {
+    display: grid;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stack td {
+    display: flow-root;
+    border: 0;
+    padding: 3px 0 3px 6.2em;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .stack td::before {
+    content: attr(data-l);
+    float: left;
+    width: 5.8em;
+    margin-left: -6.2em;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .stack td:empty {
+    display: none;
+  }
+
+  .tl {
+    padding-left: 22px;
+  }
+
+  .tl li {
+    padding: 16px;
+  }
+
+  .tl li::before {
+    left: -29px;
+  }
+
+  .tl dl {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* 이어 쓰기·교사 채점 */
+.prev-strip { margin: 0 0 16px; padding: 12px 14px; background: var(--surface-subtle); border-radius: var(--radius-md); font-size: 14px; }
+.prev-strip b { display: block; font-size: 13px; color: var(--ink-muted); margin-bottom: 4px; }
+.prev-strip p { margin: 0; }
+.prev-strip .prev-nx { color: var(--ink-muted); margin-top: 2px; }
+.lv-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.lv-box h4 { margin: 0 0 4px; font-size: 14px; }
+.lv-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.done-actions { margin-top: 10px; }
+
+/* AI 코치 대화 */
+.chat-log { display: grid; gap: 10px; margin-top: 12px; max-height: 360px; overflow-y: auto; }
+.msg { padding: 10px 12px; border-radius: var(--radius-md); font-size: 15px; line-height: 1.55; }
+.msg.coach { background: var(--surface-subtle); }
+.msg.student { background: var(--accent-tint); }
+.msg .who { display: block; font-size: 13px; color: var(--ink-muted); margin-bottom: 2px; }
+.coach-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.msg-tools { display: flex; gap: 14px; margin-top: 2px; }
+.link-btn { background: none; border: 0; color: var(--accent); padding: 0; min-height: 44px; font-size: 13px; font-weight: 500; text-decoration: underline; cursor: pointer; }
+.link-btn:hover:not(:disabled) { background: none; border: 0; color: var(--accent-btn-hover); }
+.chat-form { display: grid; gap: 8px; margin-top: 12px; }
+.chat-form textarea { min-height: 72px; }
+.chat-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+.mode-line { margin: 12px 0 0; font-size: 13px; color: var(--ink-muted); }
 </style>
 </head>
 <body>
-<header>
-  <div><h1>탐구로그</h1><div class="sub">오늘의 탐구 기록</div></div>
-  <nav aria-label="화면 전환">
-    <a href="#student" data-v="student">학생 기록</a>
-    <a href="#teacher" data-v="teacher">교사 학급 보기</a>
-    <a href="#timeline" data-v="timeline">내 타임라인</a>
-  </nav>
-</header>
-<main>
-<p class="note">시연용 예시 데이터입니다. AI 질문 코치는 규칙 기반으로 질문형 힌트를 제안합니다.</p>
 
-<section id="v-student" hidden>
-  <div class="bar page-title"><div><h2>오늘의 탐구 기록</h2><div class="meta">중3 · 탐구 수업 · 4차시</div></div><label class="subject-select">교과<select id="subj"><option value="sci">과학</option><option value="soc">사회</option><option value="tech">기술</option></select></label></div>
-  <div class="student-layout">
-    <section class="sheet writing-sheet" aria-label="탐구 기록 작성">
-      <div class="step-head"><div><strong id="stepTitle">1 / 4</strong><span id="stepHint">오늘 발견한 것을 적어 보세요.</span></div><progress id="progress" value="1" max="4">1 / 4</progress></div>
-      <div class="grid" id="fields"></div>
-      <div class="step-actions"><button class="ghost" id="prevStep" disabled>이전</button><button id="nextStep">다음</button><button id="submit" hidden>기록 제출</button></div>
-      <div id="done"></div>
-    </section>
-    <aside class="support-column">
-      <section class="support-card timer-card"><h3>기록 시간</h3><label for="duration">목표 시간</label><select id="duration"><option value="1">1분</option><option value="2">2분</option><option value="3" selected>3분</option><option value="5">5분</option></select><div class="timer" id="timer" aria-live="off">03:00</div><p class="cue">시간이 지나도 기록을 제출할 수 있어요.</p></section>
-      <section class="support-card coach-card"><h3>질문 코치</h3><p class="cue" id="hintCue">네 항목을 직접 작성하면 질문 힌트를 받을 수 있어요.</p><button id="hintBtn" class="ghost" disabled>질문 힌트 보기 (2회)</button><div id="hintBox"></div></section>
-    </aside>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#student">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        <path d="M8 7h8"/>
+        <path d="M8 11h6"/>
+      </svg>
+      <span class="brand-name">탐구로그</span>
+      <span class="brand-sub">3분 탐구 기록</span>
+    </a>
+
+    <nav class="topnav" aria-label="화면 전환">
+      <a href="#student" data-v="student">학생 기록</a>
+      <a href="#teacher" data-v="teacher">교사 학급 보기</a>
+      <a href="#timeline" data-v="timeline">내 타임라인</a>
+    </nav>
+
+    <div class="topbar-tools">
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="화면 밝기 모드 전환">화면: 자동</button>
+    </div>
   </div>
-</section>
+</header>
 
-<section id="v-teacher" hidden>
-  <div class="bar page-title"><div><h2>학급 기록 보기</h2><div class="meta">3학년 4반 · 중3 과학 · 기권과 날씨</div></div></div>
-  <div class="stats" id="stats"></div>
-  <div class="teacher-layout"><section class="sheet records-sheet"><div class="section-heading"><h3>학생별 기록</h3><span id="pageLabel" class="cue"></span></div><div class="scroll"><table class="stack" id="tbl"><thead><tr><th>번호</th><th>학생</th><th>질문</th><th>다음 확인</th><th>소요</th><th>힌트</th></tr></thead><tbody></tbody></table></div><div class="pager"><button class="ghost" id="prevPage">이전</button><span id="pageCount"></span><button class="ghost" id="nextPage">다음</button></div></section><div id="detail"></div></div>
-</section>
+<main>
+  <p class="demo-note">시연용 예시 데이터입니다. 실제 학생·학교 정보는 사용하지 않으며 AI 질문 코치는 연결 상태에 따라 AI 또는 규칙 기반으로 동작합니다.</p>
 
-<section id="v-timeline" hidden>
-  <div class="bar page-title"><div><h2>내 탐구 타임라인</h2><div class="meta">예시 학생 · 중3 과학 · 습도 탐구</div></div></div>
-  <div class="timeline-layout"><ol class="tl" id="tl"></ol><aside class="support-card rubric-card"><h3>질문이 자라는 과정</h3><p class="cue">기록을 이어 보며 질문과 근거가 어떻게 달라졌는지 돌아봅니다.</p><ol class="rubric"><li><b>떠오른 질문</b><span>궁금한 점을 말로 표현합니다.</span></li><li><b>비교할 수 있는 질문</b><span>조건과 근거를 함께 살핍니다.</span></li><li><b>다음 탐구로 이어지는 질문</b><span>지난 기록을 바탕으로 확인할 점을 정합니다.</span></li></ol></aside></div>
-</section>
+  <!-- 1. 학생 기록 (#student) -->
+  <section id="v-student" hidden>
+    <div class="page-head">
+      <div>
+        <h1>오늘의 탐구 기록</h1>
+        <p class="page-meta" id="studentMeta">중3 과학 · 4차시 · 기권과 날씨</p>
+      </div>
+      <label class="subject-select">
+        교과
+        <select id="subj">
+          <option value="sci">과학</option>
+          <option value="soc">사회</option>
+          <option value="tech">기술</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="student-layout">
+      <section class="sheet" aria-label="탐구 기록 작성">
+        <div class="step-tabs" id="stepTabs" role="tablist" aria-label="탐구 기록 4단계"></div>
+
+        <div class="prev-strip" id="prevStrip"></div>
+
+        <div class="step-guide-row">
+          <p class="step-guide" id="stepHint"></p>
+          <span class="step-req">직접 작성</span>
+        </div>
+
+        <div id="fields"></div>
+
+        <div class="summary-strip">
+          <div class="summary-title">내 기록 요약 (항목을 누르면 이동합니다)</div>
+          <dl class="summary-list" id="summaryList"></dl>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="ghost" id="prevStep" disabled>이전</button>
+          <div class="step-actions-right">
+            <button type="button" id="nextStep">다음</button>
+            <button type="button" id="submit" hidden>기록 제출</button>
+          </div>
+        </div>
+
+        <div id="done" aria-live="polite"></div>
+      </section>
+
+      <aside class="support-column">
+        <section class="support-card" aria-label="기록 시간">
+          <div class="timer-head">
+            <h2>기록 시간</h2>
+            <select id="duration" aria-label="목표 시간">
+              <option value="1">1분</option>
+              <option value="2">2분</option>
+              <option value="3" selected>3분</option>
+              <option value="5">5분</option>
+            </select>
+          </div>
+          <div class="timer" id="timer" aria-live="off">03:00</div>
+          <p class="cue">시간이 지나도 천천히 다듬어 제출할 수 있어요.</p>
+        </section>
+
+        <section class="support-card coach-card" aria-label="AI 질문 코치">
+          <div class="coach-head">
+            <h2>AI 질문 코치</h2>
+            <span class="tag" id="hintBadge">힌트 2회 남음</span>
+          </div>
+          <p class="cue" id="hintCue">4개 항목을 모두 직접 쓰면 코치를 쓸 수 있어요.</p>
+          <div class="coach-actions">
+            <button type="button" id="hintBtn" class="ghost" disabled>힌트 보기</button>
+            <button type="button" id="talkBtn" class="ghost" disabled>코치와 이야기하기</button>
+          </div>
+          <div id="chatLog" class="chat-log" aria-live="polite"></div>
+          <form id="chatForm" class="chat-form" hidden>
+            <label for="chatIn" class="cue">코치에게 궁금한 것이나 생각을 적어 보세요. 이름·학번 같은 개인정보는 쓰지 마세요.</label>
+            <textarea id="chatIn" rows="2" maxlength="300" placeholder="예: 이 개념이 무슨 뜻이에요?"></textarea>
+            <div class="chat-meta"><span id="chatCount"></span><button type="submit" class="small" id="chatSend">보내기</button></div>
+          </form>
+          <p class="mode-line" id="modeLine"></p>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. 교사 학급 보기 (#teacher) -->
+  <section id="v-teacher" hidden>
+    <div class="page-head">
+      <div>
+        <h1>학급 기록 보기</h1>
+        <p class="page-meta">3학년 예시 학급 · 중3 과학 · 기권과 날씨 (4차시)</p>
+      </div>
+    </div>
+
+    <div class="stats-strip" id="stats"></div>
+
+    <div class="filter-bar">
+      <div class="filter-chips" id="filterChips" role="group" aria-label="학생 상태 필터"></div>
+      <input type="text" id="studentSearch" class="search-input" placeholder="학생 이름 또는 질문 검색" aria-label="학생 이름 또는 질문 검색">
+    </div>
+
+    <div class="teacher-layout">
+      <section class="sheet records-sheet" aria-label="학생별 기록 목록">
+        <div class="section-heading">
+          <h2>학생별 기록</h2>
+          <span class="cue" id="pageLabel"></span>
+        </div>
+
+        <table class="stack" id="tbl">
+          <thead>
+            <tr>
+              <th class="num">번호</th>
+              <th>학생</th>
+              <th>질문</th>
+              <th>다음 확인</th>
+              <th class="num">소요</th>
+              <th class="num">힌트</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="pager">
+          <span id="pageCount"></span>
+          <div class="pager-btns">
+            <button type="button" class="ghost small" id="prevPage">이전</button>
+            <button type="button" class="ghost small" id="nextPage">다음</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sheet" id="detail" aria-label="선택한 학생 상세 기록"></aside>
+    </div>
+  </section>
+
+  <!-- 3. 내 타임라인 (#timeline) -->
+  <section id="v-timeline" hidden>
+    <div class="page-head">
+      <div>
+        <h1>내 탐구 타임라인</h1>
+        <p class="page-meta">예시 학생 · 중3 과학 · 습도 탐구 (1~4차시)</p>
+      </div>
+    </div>
+
+    <section class="sheet qchart-sheet" aria-label="질문 단계 변화">
+      <div class="section-heading">
+        <h2>질문 단계 변화</h2>
+        <span class="cue">차시별 질문 루브릭 단계 흐름</span>
+      </div>
+      <div class="qchart" id="qchart"></div>
+    </section>
+
+    <div class="timeline-layout">
+      <ol class="tl" id="tl"></ol>
+      <aside class="support-card rubric-card" aria-label="질문이 자라는 과정">
+        <h2>질문이 자라는 과정</h2>
+        <p class="cue">차시별 기록을 이어 보며 질문과 근거가 어떻게 구체화되는지 확인합니다.</p>
+        <ol class="rubric">
+          <li><b>1단계 · 떠오른 질문</b><span>궁금한 점을 말로 표현합니다.</span></li>
+          <li><b>2단계 · 비교할 수 있는 질문</b><span>비교 대상과 근거를 함께 살핍니다.</span></li>
+          <li><b>3단계 · 다음 탐구로 이어지는 질문</b><span>지난 기록의 한계를 반영해 확인할 조건을 정합니다.</span></li>
+        </ol>
+      </aside>
+    </div>
+  </section>
 </main>
 
 <script>
 {
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const T={
- sci:{obs:['관찰','실험·현상에서 본 것, 잰 값'],q:['질문','가설: 무엇이 무엇에 영향을 줄까?'],ev:['근거와 현재 생각','측정값·자료와 지금의 판단'],nx:['다음에 확인할 것','다음 수업에 확인할 한 가지']},
- soc:{obs:['관찰','쟁점: 자료에서 눈에 띈 것'],q:['질문','어떤 관점에서 보고 싶은가?'],ev:['근거와 현재 생각','자료 출처(누가, 언제)와 해석'],nx:['다음에 확인할 것','다른 관점의 자료 찾기 등']},
- tech:{obs:['관찰','문제: 사용자가 겪는 불편'],q:['질문','아이디어: 어떻게 해결할까?'],ev:['근거와 현재 생각','시험·비교 결과와 판단'],nx:['다음에 확인할 것','개선할 점 한 가지']}
-};
-const KEYS=['obs','q','ev','nx'];
-const CARD={sci:'이 결과가 다른 조건(온도, 장소, 시간)에서도 같을지 확인할 방법이 있을까요?',soc:'이 쟁점을 다르게 보는 사람은 어떤 자료를 근거로 들까요?',tech:'사용자가 이 아이디어를 처음 쓸 때 가장 먼저 불편할 점은 무엇일까요?'};
-let subj='sci',hintsLeft=2,shown=[],before=null,start=null,tick=null,flagged=0,activeStep=0,durationMinutes=3,pageSize=6,currentPage=0;
-const draft={obs:'',q:'',ev:'',nx:''};
-const $=id=>document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
 
-function drawFields(){
-  const t=T[subj];
-  $('fields').innerHTML=KEYS.map((k,i)=>`<div class="field${i===activeStep?' active':''}" data-step="${i}"><label for="f-${k}">${t[k][0]} <small>직접 작성</small></label><textarea id="f-${k}" placeholder="${esc(t[k][1])}"></textarea></div>`).join('');
-  KEYS.forEach(k=>{$('f-'+k).value=draft[k];$('f-'+k).addEventListener('input',()=>{draft[k]=$('f-'+k).value;onInput()})});
-  updateStepView();
-  onInput();
-}
-function updateStepView(){
-  document.querySelectorAll('.field[data-step]').forEach((el,i)=>el.classList.toggle('active',i===activeStep));
-  const labels=KEYS.map(k=>T[subj][k][0]);
-  $('stepTitle').textContent=`${activeStep+1} / 4 · ${labels[activeStep]}`;
-  $('stepHint').textContent=T[subj][KEYS[activeStep]][1];
-  $('progress').value=activeStep+1;
-  $('prevStep').disabled=activeStep===0;
-  $('nextStep').hidden=activeStep===KEYS.length-1;
-  $('submit').hidden=activeStep!==KEYS.length-1;
-}
-function vals(){const o={};KEYS.forEach(k=>o[k]=$('f-'+k).value.trim());return o}
-function onInput(){
-  if(!start&&KEYS.some(k=>$('f-'+k).value)){start=Date.now();tick=setInterval(drawTimer,500)}
-  const all=KEYS.every(k=>$('f-'+k).value.trim().length>0);
-  $('hintBtn').disabled=!all||hintsLeft<=0;
-  $('hintBtn').textContent=`힌트 보기 (${hintsLeft}회 남음)`;
-  $('hintCue').textContent=hintsLeft<=0?'이번 기록의 힌트를 모두 사용했습니다. 스스로 다듬어 보세요.':all?'힌트는 답이 아니라 질문으로만 나옵니다.':'4개 항목을 모두 직접 쓰면 힌트 버튼이 켜집니다.';
-}
-function secs(){return start?Math.round((Date.now()-start)/1000):0}
-function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function drawTimer(){const r=durationMinutes*60-secs();const el=$('timer');const value=Math.abs(r);el.textContent=(r<0?'+':'')+String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');el.classList.toggle('over',r<0)}
-$('prevStep').addEventListener('click',()=>{if(activeStep>0){activeStep--;updateStepView();$('f-'+KEYS[activeStep]).focus()}});
-$('nextStep').addEventListener('click',()=>{if(activeStep<KEYS.length-1){activeStep++;updateStepView();$('f-'+KEYS[activeStep]).focus()}});
-$('duration').addEventListener('change',e=>{durationMinutes=Number(e.target.value)||3;drawTimer()});
+  const $ = id => document.getElementById(id);
 
-function pickHint(v){
-  const c=[];
-  if(/인터넷|봤다|들었다|유튜브|검색/.test(v.ev)||v.ev.length<12)c.push(['근거','그 자료는 누가, 언제 만들었나요? 같은 내용을 말하는 다른 자료가 있는지 확인해 볼까요?']);
-  if(/왜|좋을까|신기|궁금/.test(v.q)&&v.q.length<25)c.push(['질문',"'왜'를 어떤 기준으로 확인하고 싶나요? 비교할 조건 하나를 골라 질문을 다시 써 볼까요?"]);
-  if(subj==='sci'&&!/\d/.test(v.obs))c.push(['관찰','무엇과 비교해서 그렇게 보였나요? 시간이나 온도처럼 숫자로 적을 수 있는 것이 있을까요?']);
-  if(/더 조사|조사하기|알아보기|찾아보기/.test(v.nx)||v.nx.length<10)c.push(['다음 계획','다음 수업 10분 안에 확인할 수 있는 것 하나를 정한다면 무엇인가요?']);
-  c.push(['생각 단서',CARD[subj]]);
-  return c.find(h=>!shown.includes(h[1]))||c[c.length-1];
-}
-$('hintBtn').addEventListener('click',()=>{
-  if(hintsLeft<=0)return;
-  if(!before)before=vals();
-  const h=pickHint(vals());shown.push(h[1]);hintsLeft--;
-  $('hintBox').innerHTML=`<div class="hint" role="status"><b>AI 질문 코치 · ${esc(h[0])}</b>${esc(h[1])}<div class="row"><button class="small ghost" id="hOk">고쳐 쓸게요</button><button class="small ghost" id="hBad">도움 안 됨 / 이상함</button></div></div>`;
-  $('hOk').onclick=()=>{$('hintBox').innerHTML='';$('f-'+({근거:'ev',질문:'q',관찰:'obs','다음 계획':'nx'}[h[0]]||'q')).focus()};
-  $('hBad').onclick=()=>{flagged++;$('hintBox').innerHTML='<div class="toast">신고가 선생님 화면에 표시됩니다. 원래 기록은 그대로 저장돼요.</div>'};
-  onInput();
-});
-$('submit').addEventListener('click',()=>{
-  const v=vals();
-  const empty=KEYS.filter(k=>!v[k]).map(k=>T[subj][k][0]);
-  if(empty.length){$('done').innerHTML=`<div class="toast">아직 비어 있는 항목: ${esc(empty.join(', '))}</div>`;return}
-  const rec={no:26,name:'나 (체험)',ok:true,subject:subj,t:secs(),q:v.q,nx:v.nx,obs:v.obs,ev:v.ev,hints:2-hintsLeft,flag:flagged,before:before,hintText:shown.slice(),fb:''};
-  const i=ROWS.findIndex(r=>r.no===26);if(i>=0)ROWS[i]=rec;else ROWS.push(rec);
-  currentPage=Math.floor((ROWS.length-1)/pageSize);sel=26;
-  try{localStorage.setItem('tamgulog-me',JSON.stringify(rec))}catch(e){}
-  clearInterval(tick);
-  $('done').innerHTML=`<div class="toast">제출했어요 · 소요 ${fmt(rec.t)} · 힌트 ${rec.hints}회. <a href="#teacher">교사 학급 보기</a>에서 확인해 보세요.</div>`;
-});
-$('subj').addEventListener('change',e=>{KEYS.forEach(k=>{const field=$('f-'+k);if(field)draft[k]=field.value});subj=e.target.value;drawFields()});
+  // Theme selector (auto / light / dark)
+  const THEMES = ['auto', 'light', 'dark'];
+  const THEME_LABELS = { auto: '화면: 자동', light: '화면: 밝게', dark: '화면: 어둡게' };
+  let themeMode = 'auto';
+  try {
+    const savedTheme = localStorage.getItem('tamgulog-theme');
+    if (THEMES.includes(savedTheme)) themeMode = savedTheme;
+  } catch (e) {}
 
-const N=['김하늘','이도윤','박서준','최지우','정하은','강민준','조예린','윤시우','장서아','임주원','한지호','오유나','서건우','신채원','권도현','황수아','안태윤','송다인','류준서','홍지안','전민서','고은찬','문하린','배승우','남예서'];
-const S=[
- ['습도가 높으면 빨래가 왜 늦게 마를까?','교실과 복도에서 같은 수건 마르는 시간 재기',150,0],
- ['기온이 같아도 습도에 따라 체감 온도가 달라질까?','습도계로 오전·오후 교실 습도 비교',170,1],
- ['왜 비 오는 날 습할까?','더 조사하기',95,2],
- ['이슬점과 상대 습도는 어떤 관계일까?','건습구 습도표로 이슬점 구해 보기',205,1],
- ['가습기 사용 전후 교실 습도는 얼마나 달라질까?','쉬는 시간마다 습도 3번 기록',160,0],
- ['습도가 높으면 왜 끈적할까?','찾아보기',80,2],
- ['창문을 열면 교실 습도는 낮아질까 높아질까?','창문 연 10분 전후 측정',140,1],
- ['겨울에 정전기가 많은 건 습도 때문일까?','습도별 정전기 횟수 비교 방법 정하기',190,1],
-];
-const ROWS=N.map((name,i)=>{
-  if([5,11,17,21,23,24].includes(i))return{no:i+1,name,ok:false};
-  const s=S[i%S.length];
-  return{no:i+1,name,ok:true,q:s[0],nx:s[1],t:s[2]+(i%3)*7,hints:s[3],flag:i===8?1:0,obs:'(예시) 측정값 기록',ev:'(예시) 근거 기록',
-    before:s[3]?{q:s[0].replace(/는 얼마나.*|과 상대.*|에 따라.*/,'는 왜 그럴까?'),nx:'더 조사하기'}:null,hintText:s[3]?["'왜'를 어떤 기준으로 확인하고 싶나요? 비교할 조건 하나를 골라 질문을 다시 써 볼까요?"]:[],fb:i===0?'비교 조건을 잘 잡았어요. 수건 크기도 같게 맞춰 볼까요?':''};
-});
-try{const me=JSON.parse(localStorage.getItem('tamgulog-me')||'null');if(me&&me.q)ROWS.push(me)}catch(e){}
-let sel=null;
-function drawTeacher(){
-  const sub=ROWS.filter(r=>r.ok),tot=ROWS.length,rate=Math.round(sub.length/tot*100);
-  const ts=sub.map(r=>r.t).sort((a,b)=>a-b),med=ts.length?ts[Math.floor(ts.length/2)]:0;
-  const hu=sub.filter(r=>r.hints>0).length,fl=sub.reduce((a,r)=>a+(r.flag||0),0);
-  $('stats').innerHTML=[
-   [`${sub.length}/${tot}`,'기록 제출',rate],[fmt(med),'기록 시간 중앙값',Math.min(100,Math.round(med/180*100))],
-   [`${hu}명 · ${fl}건`,`힌트 사용 · 신고`,Math.max(Math.round(hu/Math.max(1,sub.length)*100),Math.min(100,fl*10))]
-  ].map(s=>`<div class="stat"><div class="n">${esc(s[0])}</div><div class="l">${esc(s[1])}</div><div class="meter"><i style="width:${s[2]}%"></i></div></div>`).join('');
-  const pages=Math.max(1,Math.ceil(ROWS.length/pageSize));currentPage=Math.min(currentPage,pages-1);
-  const visible=ROWS.slice(currentPage*pageSize,(currentPage+1)*pageSize);
-  $('pageLabel').textContent=`${ROWS.length}명 · 한 번에 ${pageSize}명`;
-  $('pageCount').textContent=`${currentPage+1} / ${pages}`;
-  $('prevPage').disabled=currentPage===0;$('nextPage').disabled=currentPage>=pages-1;
-  $('tbl').tBodies[0].innerHTML=visible.map(r=>`<tr data-no="${r.no}" class="${sel===r.no?'sel':''}" tabindex="0"><td class="num">${r.no}</td><td>${esc(r.name)}</td><td>${r.ok?`<span class="tag">제출</span> ${esc(r.q)}`:'<span class="tag no">미제출</span>'}</td><td>${r.ok?esc(r.nx):''}</td><td class="num">${r.ok?fmt(r.t):''}</td><td class="num">${r.ok?r.hints+'회'+(r.flag?' <span class="tag flag">신고</span>':''):''}</td></tr>`).join('');
-  const labels=['번호','학생','질문','다음 확인','소요','힌트'];
-  [...$('tbl').tBodies[0].rows].forEach(tr=>{[...tr.cells].forEach((td,i)=>td.dataset.l=labels[i]);const go=()=>{sel=+tr.dataset.no;drawTeacher();drawDetail()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
-}
-$('prevPage').addEventListener('click',()=>{currentPage=Math.max(0,currentPage-1);sel=null;drawTeacher();drawDetail()});
-$('nextPage').addEventListener('click',()=>{currentPage++;sel=null;drawTeacher();drawDetail()});
-function drawDetail(){
-  const r=ROWS.find(x=>x.no===sel);if(!r){$('detail').innerHTML='';return}
-  if(!r.ok){$('detail').innerHTML=`<div class="detail"><h3>${esc(r.name)}</h3><p>아직 기록을 제출하지 않았습니다. 다음 수업 시작 때 지난 기록 확인을 안내해 주세요.</p></div>`;return}
-  const b=r.before;
-  $('detail').innerHTML=`<div class="detail"><h3>${r.no}번 ${esc(r.name)}</h3>
-   ${r.hints?`<p class="cue">받은 힌트: ${r.hintText.map(esc).join(' / ')}</p><div class="cmp"><div><h4>힌트 전</h4>${esc(b?.q||'')}<br>${esc(b?.nx||'')}</div><div><h4>힌트 후 (제출본)</h4>${esc(r.q)}<br>${esc(r.nx)}</div></div>`:'<p class="cue">힌트 없이 스스로 작성한 기록입니다.</p>'}
-   <label for="fbIn"><b>짧은 피드백</b></label>
-   <div class="actions" style="margin-top:6px"><input type="text" id="fbIn" style="flex:1 1 260px" value="${esc(r.fb)}" placeholder="예: 비교할 조건을 하나만 정해 볼까요?"><button class="small" id="fbSave">저장</button></div></div>`;
-  $('fbSave').onclick=()=>{r.fb=$('fbIn').value.trim();if(r.no===26){try{localStorage.setItem('tamgulog-me',JSON.stringify(r))}catch(e){}}drawTeacher();drawDetail()};
-}
+  function applyTheme() {
+    if (themeMode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', themeMode);
+    $('themeBtn').textContent = THEME_LABELS[themeMode];
+  }
+  $('themeBtn').addEventListener('click', () => {
+    themeMode = THEMES[(THEMES.indexOf(themeMode) + 1) % THEMES.length];
+    try { localStorage.setItem('tamgulog-theme', themeMode); } catch (e) {}
+    applyTheme();
+  });
+  applyTheme();
 
-const TL=[
- {d:'1차시 · 9월 2주',lv:1,q:'습도는 왜 생길까?',obs:'비 오는 날 교실 창문에 물방울이 맺혔다.',ev:'인터넷에서 봤다.',nx:'더 조사하기',fb:'물방울이 맺힌 조건을 하나 더 적어 볼까요?'},
- {d:'2차시 · 9월 3주',lv:2,q:'비 오는 날 교실 습도는 맑은 날보다 높을까?',obs:'습도계: 비 오는 날 78%, 맑은 날 52%.',ev:'교실 습도계 측정값. 비 오는 날이 더 높다고 생각한다.',nx:'같은 시각에 다시 재기',fb:'측정 시각을 맞춘 점이 좋아요.'},
- {d:'3차시 · 9월 4주',lv:2,q:'창문을 열면 교실 습도가 바뀔까?',obs:'창문 10분 열기 전 65%, 연 뒤 70%.',ev:'측정값. 바깥 습도가 더 높아서 올라간 것 같다.',nx:'바깥 습도도 같이 재기',fb:''},
- {d:'4차시 · 10월 1주',lv:3,q:'<mark>바깥 습도가 교실보다 높을 때</mark> 창문을 열면 교실 습도는 얼마나 오를까?',obs:'바깥 74%, 교실 63% → 10분 뒤 69%.',ev:'3차시 결과를 바탕으로 바깥 습도를 함께 측정했다. 바깥과의 차이가 클수록 많이 오른다고 생각한다.',nx:'차이가 작은 날 한 번 더 비교',fb:'지난 기록의 한계를 질문에 반영했어요.'}
-];
-function drawTimeline(){
-  let entries=TL;
-  try{const me=JSON.parse(localStorage.getItem('tamgulog-me')||'null');if(me&&me.q)entries=[{d:'방금 제출한 기록 · 나 (체험)',lv:1,q:me.q,obs:me.obs,ev:me.ev,nx:me.nx,fb:me.fb,own:true},...TL]}catch(e){}
-  $('tl').innerHTML=entries.map(t=>`<li><div class="when">${esc(t.d)} · <span class="lv">질문 ${t.lv}단계</span></div><div class="q">${t.own?esc(t.q):t.q}</div><dl><dt>관찰</dt><dd>${esc(t.obs)}</dd><dt>근거·생각</dt><dd>${esc(t.ev)}</dd><dt>다음 계획</dt><dd>${esc(t.nx)}</dd></dl>${t.fb?`<div class="fb">선생님: ${esc(t.fb)}</div>`:''}</li>`).join('');
-}
+  const SUBJ_META = {
+    sci: '중3 과학 · 4차시 · 기권과 날씨',
+    soc: '중3 사회 · 4차시 · 지역 문제 탐구',
+    tech: '중3 기술 · 4차시 · 기술적 문제 해결'
+  };
 
-function route(){
-  const v=['student','teacher','timeline'].includes(location.hash.slice(1))?location.hash.slice(1):'student';
-  ['student','teacher','timeline'].forEach(x=>$('v-'+x).hidden=x!==v);
-  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='teacher')drawTeacher();
-  if(v==='timeline')drawTimeline();
-}
-window.addEventListener('hashchange',route);
-drawFields();route();
+  const T = {
+    sci: {
+      obs: ['관찰', '실험이나 현상에서 직접 본 것, 측정한 숫자를 적어 보세요.'],
+      q: ['질문', '가설: 무엇이 무엇에 어떤 영향을 주는지 비교할 조건을 담아 써 보세요.'],
+      ev: ['근거·생각', '측정값이나 자료를 바탕으로 지금 내린 판단을 적어 보세요.'],
+      nx: ['다음 계획', '다음 수업 10분 안에 직접 확인할 수 있는 한 가지를 정해 보세요.']
+    },
+    soc: {
+      obs: ['관찰', '쟁점: 지도나 통계 자료에서 눈에 띈 변화나 문제를 적어 보세요.'],
+      q: ['질문', '어떤 기준이나 관점에서 이 쟁점을 보고 싶은지 질문으로 써 보세요.'],
+      ev: ['근거·생각', '자료 출처(누가, 언제)와 내 해석을 연결해 적어 보세요.'],
+      nx: ['다음 계획', '다른 관점의 자료나 통계 중 다음에 찾아볼 것을 정해 보세요.']
+    },
+    tech: {
+      obs: ['관찰', '문제: 사용자가 실제로 겪는 불편이나 기존 도구의 한계를 적어 보세요.'],
+      q: ['질문', '아이디어: 어떤 조건을 바꾸면 문제를 해결할 수 있을지 질문으로 써 보세요.'],
+      ev: ['근거·생각', '직접 시험하거나 비교한 결과를 근거로 현재 판단을 적어 보세요.'],
+      nx: ['다음 계획', '다음 시간에 시제품이나 설계를 개선할 한 가지를 정해 보세요.']
+    }
+  };
+
+  const KEYS = ['obs', 'q', 'ev', 'nx'];
+  const CARD = {
+    sci: '이 결과가 다른 조건(온도, 장소, 시간)에서도 같을지 확인할 방법이 있을까요?',
+    soc: '이 쟁점을 다르게 보는 사람은 어떤 자료를 근거로 들까요?',
+    tech: '사용자가 이 아이디어를 처음 쓸 때 가장 먼저 불편할 점은 무엇일까요?'
+  };
+
+  // 지난 차시 기록(예시). 학생이 이어 쓰도록 기록 화면 위에 보여 준다.
+  const PREV = {
+    sci: { d: '3차시', q: '창문을 열면 교실 습도가 바뀔까?', nx: '바깥 습도도 같이 재기' },
+    soc: { d: '3차시', q: '최근 10년 동안 우리 지역 20대 인구는 이웃 지역보다 더 줄었을까?', nx: '지역 인구 통계표에서 연령별 수치 한 가지 찾기' },
+    tech: { d: '3차시', q: '가방을 거는 데 걸리는 시간이 5초 이내가 되게 하려면 어떤 구조가 좋을까?', nx: '고리 두께를 2mm로 늘리고 같은 3kg 가방으로 휘는지 다시 시험하기' }
+  };
+
+  function drawPrev() {
+    const p = PREV[subj];
+    $('prevStrip').innerHTML = `<b>지난 ${esc(p.d)} 기록 · 이어서 생각해 보세요</b><p>${esc(p.q)}</p><p class="prev-nx">지난 다음 계획: ${esc(p.nx)}</p>`;
+  }
+
+  const CHECK_SVG = '<svg class="step-check" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';
+
+  let subj = 'sci';
+  const MAX_HINTS = 2;
+  const MAX_CHAT = 6;
+  let hintsUsed = 0;
+  let chatTurns = 0;
+  let talking = false;
+  let coachNote = '';
+  let chat = [];
+  let coachBusy = false;
+  let coachFocus = null;
+  let coachMode = 'checking';
+  let shown = [];
+  let before = null;
+  let start = null;
+  let tick = null;
+  let flagged = 0;
+  let activeStep = 0;
+  let durationMinutes = 3;
+  let pageSize = 6;
+  let currentPage = 0;
+  let currentFilter = 'all';
+  let searchQuery = '';
+  let sel = 9;
+
+  const draft = { obs: '', q: '', ev: '', nx: '' };
+
+  function drawFields() {
+    const t = T[subj];
+    $('studentMeta').textContent = SUBJ_META[subj];
+    $('fields').innerHTML = KEYS.map((k, i) => `
+      <div class="field${i === activeStep ? ' active' : ''}" data-step="${i}">
+        <textarea id="f-${k}" aria-label="${esc(t[k][0])}" placeholder="${esc(t[k][1])}"></textarea>
+      </div>
+    `).join('');
+
+    KEYS.forEach(k => {
+      const el = $('f-' + k);
+      el.value = draft[k];
+      el.addEventListener('input', () => {
+        draft[k] = el.value;
+        onInput();
+        drawSummary();
+      });
+    });
+
+    drawPrev();
+    updateStepView();
+    drawSummary();
+    onInput();
+  }
+
+  function drawStepTabs() {
+    const t = T[subj];
+    $('stepTabs').innerHTML = KEYS.map((k, i) => {
+      const filled = draft[k].trim().length > 0;
+      return `<button type="button" class="step-tab" role="tab" data-step="${i}" aria-selected="${i === activeStep ? 'true' : 'false'}"><span>${i + 1}. ${esc(t[k][0])}</span>${filled ? CHECK_SVG : ''}</button>`;
+    }).join('');
+
+    $('stepTabs').querySelectorAll('.step-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeStep = Number(btn.dataset.step);
+        updateStepView();
+        $('f-' + KEYS[activeStep]).focus();
+      });
+    });
+  }
+
+  function drawSummary() {
+    const t = T[subj];
+    $('summaryList').innerHTML = KEYS.map((k, i) => {
+      const val = draft[k].trim();
+      return `
+        <div class="summary-item" data-jump="${i}" tabindex="0" role="button">
+          <dt>${i + 1}. ${esc(t[k][0])}</dt>
+          <dd class="${val ? '' : 'empty'}">${val ? esc(val) : '아직 입력하지 않았습니다.'}</dd>
+        </div>
+      `;
+    }).join('');
+
+    $('summaryList').querySelectorAll('[data-jump]').forEach(el => {
+      const jump = () => {
+        activeStep = Number(el.dataset.jump);
+        updateStepView();
+        $('f-' + KEYS[activeStep]).focus();
+      };
+      el.addEventListener('click', jump);
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          jump();
+        }
+      });
+    });
+  }
+
+  function updateStepView() {
+    document.querySelectorAll('.field[data-step]').forEach((el, i) => {
+      el.classList.toggle('active', i === activeStep);
+    });
+    const key = KEYS[activeStep];
+    $('stepHint').textContent = T[subj][key][1];
+    $('prevStep').disabled = activeStep === 0;
+    $('nextStep').hidden = activeStep === KEYS.length - 1;
+    $('submit').hidden = activeStep !== KEYS.length - 1;
+    drawStepTabs();
+  }
+
+  function vals() {
+    const o = {};
+    KEYS.forEach(k => { o[k] = ($('f-' + k)?.value ?? draft[k]).trim(); });
+    return o;
+  }
+
+  function onInput() {
+    if (!start && KEYS.some(k => draft[k].length > 0)) {
+      start = Date.now();
+      tick = setInterval(drawTimer, 500);
+    }
+    const all = KEYS.every(k => draft[k].trim().length > 0);
+    updateCoachUI(all);
+    drawStepTabs();
+  }
+
+  function secs() {
+    return start ? Math.round((Date.now() - start) / 1000) : 0;
+  }
+
+  function fmt(s) {
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function drawTimer() {
+    const r = durationMinutes * 60 - secs();
+    const el = $('timer');
+    const value = Math.abs(r);
+    el.textContent = (r < 0 ? '+' : '') + String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
+    el.classList.toggle('over', r < 0);
+  }
+
+  $('prevStep').addEventListener('click', () => {
+    if (activeStep > 0) {
+      activeStep--;
+      updateStepView();
+      $('f-' + KEYS[activeStep]).focus();
+    }
+  });
+
+  $('nextStep').addEventListener('click', () => {
+    if (activeStep < KEYS.length - 1) {
+      activeStep++;
+      updateStepView();
+      $('f-' + KEYS[activeStep]).focus();
+    }
+  });
+
+  $('duration').addEventListener('change', e => {
+    durationMinutes = Number(e.target.value) || 3;
+    drawTimer();
+  });
+
+  // Rule-based hints synced with data/question-pairs/*.md
+  function pickHint(v) {
+    const c = [];
+    if (subj === 'sci') {
+      if (/인터넷|봤다|들었다|유튜브|검색/.test(v.ev)) {
+        c.push(['근거·생각', '그 자료는 누가, 언제 만들었나요? 같은 내용을 말하는 다른 자료가 있는지 확인해 볼까요?', '루브릭 · 근거 연결 (sci-05)']);
+      }
+      if (/영양소|음식/.test(v.q)) {
+        c.push(['질문', '어떤 영양소가 궁금한가요? 그 영양소가 있는지 알려 주는 반응을 무엇으로 확인할 수 있을까요?', '루브릭 · 구체성 (sci-02)']);
+      }
+      if (/왜|좋을까|신기|궁금/.test(v.q) && v.q.length < 25) {
+        c.push(['질문', "'왜'를 어떤 기준으로 확인하고 싶나요? 비교할 조건 하나를 골라 질문을 다시 써 볼까요?", '루브릭 · 구체성 (sci-01)']);
+      }
+      if (/색|변했/.test(v.obs)) {
+        c.push(['관찰', '처음 색과 나중 색을 각각 어떤 말로 적을 수 있나요? 같은 조건으로 비교한 다른 용액이 있었나요?', '루브릭 · 구체성 (sci-04)']);
+      } else if (!/\d/.test(v.obs)) {
+        c.push(['관찰', '무엇과 비교해서 그렇게 보였나요? 시간이나 온도처럼 숫자로 적을 수 있는 것이 있을까요?', '루브릭 · 구체성 (sci-03)']);
+      }
+      if (/맞았다|내 생각/.test(v.ev) || v.ev.length < 12) {
+        c.push(['근거·생각', '몇 번 해 봤나요? 다른 결과가 나올 수 있는 경우는 없을까요?', '루브릭 · 근거 연결 (sci-06)']);
+      }
+      if (/더 조사|조사하기|알아보기|찾아보기/.test(v.nx) || v.nx.length < 10) {
+        c.push(['다음 계획', '다음 수업 10분 안에 확인할 수 있는 것 하나를 정한다면 무엇인가요?', '루브릭 · 후속 질문 (sci-07)']);
+      }
+    } else if (subj === 'soc') {
+      if (/인구|줄/.test(v.q)) {
+        c.push(['질문', '어느 시기, 어떤 연령대의 인구를 보고 싶나요? 비교할 지역이나 연도를 정해 볼까요?', '루브릭 · 구체성 (soc-01)']);
+      }
+      if (/좋을까|나쁠까|찬성|반대/.test(v.q)) {
+        c.push(['질문', "'좋다'와 '나쁘다'를 누구의 입장에서 볼 건가요? 비용, 환경, 이동 편의 중 하나를 기준으로 골라 볼까요?", '루브릭 · 구체성 (soc-02)']);
+      }
+      if (/블로그|인터넷|유튜브|기사|봤다/.test(v.ev)) {
+        c.push(['근거·생각', '그 글은 누가, 언제 썼나요? 같은 내용을 통계나 공공 자료로도 확인할 수 있을까요?', '루브릭 · 근거 연결 (soc-05)']);
+      } else if (v.ev.length < 15) {
+        c.push(['근거·생각', '내 생각과 다른 결론을 낼 수 있는 자료는 없을까요? 그 자료는 누가 왜 만들었을까요?', '루브릭 · 근거 연결 (soc-06)']);
+      }
+      if (!/\d/.test(v.obs)) {
+        c.push(['관찰', '어느 기간끼리 비교한 것인가요? 줄거나 늘어난 정도를 숫자로 적을 수 있을까요?', '루브릭 · 구체성 (soc-03)']);
+      }
+      if (/더 알아|조사|찾아/.test(v.nx) || v.nx.length < 10) {
+        c.push(['다음 계획', '어떤 자료(지도, 통계표, 인터뷰 등)로 무엇을 확인하고 싶나요? 다음 수업 10분 안에 해 볼 수 있는 한 가지는 무엇인가요?', '루브릭 · 후속 질문 (soc-07)']);
+      }
+    } else {
+      if (/불편|개선하고/.test(v.q) && v.q.length < 22) {
+        c.push(['질문', '누가, 언제, 어떤 상황에서 불편한가요? 가장 불편한 순간 하나를 골라 문제를 다시 써 볼까요?', '루브릭 · 구체성 (tech-01)']);
+      }
+      if (/편하게|좋게|빠르게/.test(v.q)) {
+        c.push(['질문', "'편하다'를 어떻게 확인할 수 있을까요? 시간, 횟수, 힘 중 하나로 말해 볼까요?", '루브릭 · 구체성 (tech-02)']);
+      }
+      if (!/\d/.test(v.obs)) {
+        c.push(['관찰', '몇 명을 어떤 상황에서 보았나요? 어떤 부분이 어떤 조건에서 안 됐는지 숫자로 적을 수 있을까요?', '루브릭 · 구체성 (tech-03)']);
+      }
+      if (/친구|좋다고|괜찮/.test(v.ev) || v.ev.length < 15) {
+        c.push(['근거·생각', '무엇과 비교해서 좋았나요? 시험 조건은 같았나요?', '루브릭 · 근거 연결 (tech-06)']);
+      }
+      if (/더 개선|고친다|수정/.test(v.nx) || v.nx.length < 10) {
+        c.push(['다음 계획', '가장 먼저 고치고 싶은 부분 하나는 무엇인가요? 고친 뒤에 좋아졌는지 어떻게 확인할까요?', '루브릭 · 후속 질문 (tech-07)']);
+      }
+    }
+    c.push(['생각 단서', CARD[subj], '교과 생각 단서 카드']);
+    return c.find(h => !shown.includes(h[1])) || c[c.length - 1];
+  }
+
+  // ---- AI 코치: 힌트 최대 2회 + 원하면 이야기하기 ----
+  // 공개 링크(GitHub Pages)에서 AI를 쓰려면 Cloudflare Worker 주소를 넣는다. 키는 Worker에만 있고 이 파일에는 없다.
+  const COACH_API_URL = 'tamgulog-coach.yoonha1029.workers.dev'; // 예: 'https://tamgulog-coach.내계정.workers.dev'
+  const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) && location.protocol.startsWith('http');
+  const API = isLocal ? '' : COACH_API_URL.replace(/\/$/, '');
+
+  async function checkHealth() {
+    // 이 컴퓨터(localhost)의 프록시나 공개 Worker가 있을 때만 AI를 쓴다. 그 밖에는 규칙 기반 힌트로 동작한다.
+    if (!location.protocol.startsWith('http') || (!isLocal && !API)) {
+      coachMode = 'rule';
+      updateCoachUI();
+      return;
+    }
+    try {
+      const res = await fetch(API + '/api/health', { signal: AbortSignal.timeout(isLocal ? 1500 : 6000) });
+      const j = await res.json();
+      coachMode = j.ai ? 'ai' : 'rule';
+    } catch (e) {
+      coachMode = 'rule';
+    }
+    updateCoachUI();
+  }
+
+  function updateCoachUI(allIn) {
+    const all = allIn ?? KEYS.every(k => draft[k].trim().length > 0);
+    const hintsLeft = MAX_HINTS - hintsUsed;
+    const chatLeft = MAX_CHAT - chatTurns;
+    const ai = coachMode === 'ai';
+    $('hintBtn').disabled = !all || coachBusy || hintsLeft <= 0;
+    $('hintBtn').textContent = hintsLeft <= 0 ? '힌트를 모두 봤어요' : '힌트 보기';
+    $('talkBtn').hidden = talking;
+    $('talkBtn').disabled = !all || coachBusy || !ai;
+    $('chatForm').hidden = !talking || !ai || chatLeft <= 0;
+    $('hintBadge').textContent = `힌트 ${hintsLeft}회 남음`;
+    $('chatCount').textContent = `대화 ${chatTurns} / ${MAX_CHAT}`;
+    $('chatSend').disabled = coachBusy;
+    $('chatIn').disabled = coachBusy;
+    $('hintCue').textContent = !all
+      ? '4개 항목을 모두 직접 쓰면 코치를 쓸 수 있어요.'
+      : talking && chatLeft <= 0
+        ? '이번 기록의 코치 대화를 마쳤어요. 스스로 다듬어 보세요.'
+        : talking
+          ? '개념이나 방법을 물어도 돼요. 기록 문장은 스스로 정리해 보세요.'
+          : `힌트는 최대 ${MAX_HINTS}회 볼 수 있어요. 더 이야기하고 싶으면 "코치와 이야기하기"를 눌러요.`;
+    $('modeLine').textContent = coachNote || (ai
+      ? 'AI 코치가 연결되어 있어요.'
+      : coachMode === 'rule' ? '규칙 기반 코치로 동작 중이에요. 이야기하기는 AI가 연결되면 쓸 수 있어요.' : '');
+  }
+
+  function renderChat() {
+    let hn = 0;
+    $('chatLog').innerHTML = chat.map((m, i) => {
+      if (m.role === 'student') {
+        return `<div class="msg student"><span class="who">나</span>${esc(m.text)}</div>`;
+      }
+      const who = m.kind === 'hint' ? `힌트 ${++hn}` : '코치';
+      const tools = m.rated
+        ? '<span class="who">의견을 남겼어요.</span>'
+        : `<div class="msg-tools"><button type="button" class="link-btn" data-rate="good" data-i="${i}">도움 됨</button><button type="button" class="link-btn" data-rate="bad" data-i="${i}">도움 안 됨</button></div>`;
+      return `<div class="msg coach"><span class="who">${who}</span>${esc(m.text)}${tools}</div>`;
+    }).join('') + (coachBusy ? '<div class="msg coach"><span class="who">코치</span>생각하는 중이에요…</div>' : '');
+    $('chatLog').scrollTop = $('chatLog').scrollHeight;
+    $('chatLog').querySelectorAll('[data-rate]').forEach(btn => btn.addEventListener('click', () => {
+      const m = chat[Number(btn.dataset.i)];
+      m.rated = btn.dataset.rate;
+      if (m.rated === 'bad') flagged++;
+      try {
+        fetch(API + '/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rating: m.rated, ex: m.ex || [] }) }).catch(() => {});
+      } catch (e) {}
+      renderChat();
+    }));
+  }
+
+  async function callCoach(mode, rec) {
+    const res = await fetch(API + '/api/coach', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode,
+        subject: subj,
+        record: rec,
+        prev: PREV[subj],
+        focus: coachFocus,
+        hintsGiven: chat.filter(m => m.kind === 'hint').map(m => m.text),
+        history: mode === 'chat' ? chat.filter(m => m.kind !== 'hint').map(m => ({ role: m.role, text: m.text })) : []
+      }),
+      signal: AbortSignal.timeout(25000)
+    });
+    if (!res.ok) throw new Error('coach ' + res.status);
+    return res.json();
+  }
+
+  async function doHint() {
+    if (coachBusy || hintsUsed >= MAX_HINTS) return;
+    if (!before) before = vals();
+    coachBusy = true;
+    renderChat();
+    updateCoachUI();
+    const rec = vals();
+    let msg = null;
+    if (coachMode === 'ai') {
+      try {
+        const out = await callCoach('hint', rec);
+        coachFocus = out.focus || coachFocus;
+        msg = { text: out.text, ex: out.ex };
+      } catch (e) {
+        coachMode = 'rule';
+        coachNote = 'AI 연결이 불안정해 규칙 기반 힌트로 바꿨어요.';
+      }
+    }
+    if (!msg) {
+      const h = pickHint(rec);
+      shown.push(h[1]);
+      msg = { text: h[1], ex: [] };
+    }
+    chat.push({ role: 'coach', kind: 'hint', text: msg.text, ex: msg.ex });
+    hintsUsed++;
+    coachBusy = false;
+    renderChat();
+    updateCoachUI();
+  }
+
+  async function doChat(text) {
+    if (coachBusy || chatTurns >= MAX_CHAT || coachMode !== 'ai') return;
+    if (!before) before = vals();
+    chat.push({ role: 'student', kind: 'chat', text });
+    coachBusy = true;
+    renderChat();
+    updateCoachUI();
+    try {
+      const out = await callCoach('chat', vals());
+      coachFocus = out.focus || coachFocus;
+      chat.push({ role: 'coach', kind: 'chat', text: out.text, ex: out.ex });
+      chatTurns++;
+    } catch (e) {
+      coachMode = 'rule';
+      coachNote = 'AI 연결이 끊겨 대화를 멈췄어요. 힌트는 계속 볼 수 있어요.';
+    }
+    coachBusy = false;
+    renderChat();
+    updateCoachUI();
+  }
+
+  function resetCoach() {
+    hintsUsed = 0; chatTurns = 0; talking = false; coachNote = '';
+    chat = []; coachBusy = false; coachFocus = null; shown = []; before = null;
+    $('chatLog').innerHTML = '';
+    $('chatIn').value = '';
+  }
+
+  $('hintBtn').addEventListener('click', doHint);
+
+  $('talkBtn').addEventListener('click', () => {
+    talking = true;
+    updateCoachUI();
+    $('chatIn').focus();
+  });
+
+  $('chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = $('chatIn').value.trim();
+    if (!text || coachBusy) return;
+    $('chatIn').value = '';
+    doChat(text);
+  });
+
+  $('chatIn').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      $('chatForm').requestSubmit();
+    }
+  });
+
+  $('submit').addEventListener('click', () => {
+    const v = vals();
+    const empty = KEYS.filter(k => !v[k]).map(k => T[subj][k][0]);
+    if (empty.length) {
+      $('done').innerHTML = `<div class="status-msg warn" role="status">아직 비어 있는 항목: ${esc(empty.join(', '))}</div>`;
+      return;
+    }
+    const rec = {
+      no: 26,
+      name: '나 (체험)',
+      ok: true,
+      subject: subj,
+      t: secs(),
+      q: v.q,
+      nx: v.nx,
+      obs: v.obs,
+      ev: v.ev,
+      hints: hintsUsed,
+      chats: chatTurns,
+      flag: flagged,
+      before,
+      hintText: chat.filter(m => m.kind === 'hint').map(m => m.text),
+      fb: '',
+      lv: 0
+    };
+    const idx = ROWS.findIndex(r => r.no === 26);
+    if (idx >= 0) ROWS[idx] = rec;
+    else ROWS.push(rec);
+
+    currentFilter = 'all';
+    searchQuery = '';
+    if ($('studentSearch')) $('studentSearch').value = '';
+    currentPage = Math.floor((ROWS.length - 1) / pageSize);
+    sel = 26;
+    try { localStorage.setItem('tamgulog-me', JSON.stringify(rec)); } catch (e) {}
+    clearInterval(tick);
+    $('done').innerHTML = `<div class="status-msg" role="status">제출했어요 · 소요 ${fmt(rec.t)} · 힌트 ${rec.hints}회${rec.chats ? ` · 대화 ${rec.chats}턴` : ''}. <a href="#teacher">교사 학급 보기</a>에서 확인해 보세요.</div><div class="done-actions"><button type="button" class="ghost small" id="newRec">새 기록 쓰기</button></div>`;
+    $('newRec').addEventListener('click', resetRecord);
+  });
+
+  function resetRecord() {
+    KEYS.forEach(k => { draft[k] = ''; });
+    resetCoach(); flagged = 0; activeStep = 0;
+    clearInterval(tick); tick = null; start = null;
+    $('done').innerHTML = '';
+    $('timer').textContent = String(durationMinutes).padStart(2, '0') + ':00';
+    $('timer').classList.remove('over');
+    drawFields();
+  }
+
+  $('subj').addEventListener('change', e => {
+    KEYS.forEach(k => {
+      const field = $('f-' + k);
+      if (field) draft[k] = field.value;
+    });
+    subj = e.target.value;
+    resetCoach();
+    drawFields();
+  });
+
+  const N = [
+    '김하늘','이도윤','박서준','최지우','정하은','강민준','조예린','윤시우','장서아','임주원',
+    '한지호','오유나','서건우','신채원','권도현','황수아','안태윤','송다인','류준서','홍지안',
+    '전민서','고은찬','문하린','배승우','남예서'
+  ];
+
+  const S = [
+    ['습도가 높으면 빨래가 왜 늦게 마를까?', '교실과 복도에서 같은 수건 마르는 시간 재기', 150, 0],
+    ['기온이 같아도 습도에 따라 체감 온도가 달라질까?', '습도계로 오전·오후 교실 습도 비교', 170, 1],
+    ['왜 비 오는 날 습할까?', '더 조사하기', 95, 2],
+    ['이슬점과 상대 습도는 어떤 관계일까?', '건습구 습도표로 이슬점 구해 보기', 205, 1],
+    ['가습기 사용 전후 교실 습도는 얼마나 달라질까?', '쉬는 시간마다 습도 3번 기록', 160, 0],
+    ['습도가 높으면 왜 끈적할까?', '찾아보기', 80, 2],
+    ['창문을 열면 교실 습도는 낮아질까 높아질까?', '창문 연 10분 전후 측정', 140, 1],
+    ['겨울에 정전기가 많은 건 습도 때문일까?', '습도별 정전기 횟수 비교 방법 정하기', 190, 1]
+  ];
+
+  const ROWS = N.map((name, i) => {
+    if ([5, 11, 17, 21, 23, 24].includes(i)) return { no: i + 1, name, ok: false };
+    const s = S[i % S.length];
+    return {
+      no: i + 1,
+      name,
+      ok: true,
+      q: s[0],
+      nx: s[1],
+      t: s[2] + (i % 3) * 7,
+      hints: s[3],
+      flag: i === 8 ? 1 : 0,
+      obs: '(예시) 교실 습도 63%, 복도 74% 측정값 기록',
+      ev: '(예시) 측정값 비교를 바탕으로 수증기 이동과 증발 차이 정리',
+      before: s[3] ? { q: s[0].replace(/는 얼마나.*|과 상대.*|에 따라.*/, '는 왜 그럴까?'), nx: '더 조사하기' } : null,
+      hintText: s[3] ? ["'왜'를 어떤 기준으로 확인하고 싶나요? 비교할 조건 하나를 골라 질문을 다시 써 볼까요?"] : [],
+      fb: i === 0 ? '비교 조건을 잘 잡았어요. 수건 크기도 같게 맞춰 볼까요?' : '',
+      lv: [2, 2, 1, 3, 2, 1, 2, 2][i % 8]
+    };
+  });
+
+  try {
+    const me = JSON.parse(localStorage.getItem('tamgulog-me') || 'null');
+    if (me && me.q) {
+      const idx = ROWS.findIndex(r => r.no === 26);
+      if (idx >= 0) ROWS[idx] = me;
+      else ROWS.push(me);
+    }
+  } catch (e) {}
+
+  function getFilteredRows() {
+    return ROWS.filter(r => {
+      if (currentFilter === 'pending' && (!r.ok || r.fb)) return false;
+      if (currentFilter === 'flagged' && !r.flag) return false;
+      if (currentFilter === 'missing' && r.ok) return false;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const hitName = r.name.toLowerCase().includes(q);
+        const hitQ = (r.q || '').toLowerCase().includes(q);
+        if (!hitName && !hitQ) return false;
+      }
+      return true;
+    });
+  }
+
+  function drawFilterChips() {
+    const pendingCount = ROWS.filter(r => r.ok && !r.fb).length;
+    const flaggedCount = ROWS.filter(r => r.flag > 0).length;
+    const missingCount = ROWS.filter(r => !r.ok).length;
+    const defs = [
+      ['all', `전체 ${ROWS.length}명`],
+      ['pending', `피드백 대기 ${pendingCount}명`],
+      ['flagged', `신고 ${flaggedCount}건`],
+      ['missing', `미제출 ${missingCount}명`]
+    ];
+    $('filterChips').innerHTML = defs.map(([id, label]) => `
+      <button type="button" class="chip" data-filter="${id}" aria-pressed="${currentFilter === id ? 'true' : 'false'}">${esc(label)}</button>
+    `).join('');
+
+    $('filterChips').querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        currentPage = 0;
+        const nextList = getFilteredRows();
+        if (nextList.length && !nextList.some(r => r.no === sel)) {
+          sel = nextList[0].no;
+        }
+        drawTeacher();
+        drawDetail();
+      });
+    });
+  }
+
+  function drawTeacher() {
+    const sub = ROWS.filter(r => r.ok);
+    const tot = ROWS.length;
+    const rate = Math.round((sub.length / Math.max(1, tot)) * 100);
+    const ts = sub.map(r => r.t).sort((a, b) => a - b);
+    const med = ts.length ? ts[Math.floor(ts.length / 2)] : 0;
+    const hu = sub.filter(r => r.hints > 0).length;
+    const fl = sub.reduce((a, r) => a + (r.flag || 0), 0);
+
+    $('stats').innerHTML = `
+      <div class="stat-cell">
+        <div class="stat-label">기록 제출</div>
+        <div class="stat-val">${sub.length} / ${tot}명</div>
+        <div class="stat-sub">제출률 ${rate}%</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">기록 시간 중앙값</div>
+        <div class="stat-val">${fmt(med)}</div>
+        <div class="stat-sub">${med <= 180 ? '목표 3분 이내' : '3분 초과'}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">AI 코치 · 신고</div>
+        <div class="stat-val">${hu}명 · ${fl}건</div>
+        <div class="stat-sub">${fl > 0 ? `<span class="tag flag">신고 ${fl}건 확인 필요</span>` : '신고 없음'}</div>
+      </div>
+    `;
+
+    drawFilterChips();
+
+    const filtered = getFilteredRows();
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    currentPage = Math.min(currentPage, pages - 1);
+    const visible = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+
+    $('pageLabel').textContent = `표시 ${visible.length}명 · 필터 결과 ${filtered.length}명`;
+    $('pageCount').textContent = `${currentPage + 1} / ${pages}`;
+    $('prevPage').disabled = currentPage === 0;
+    $('nextPage').disabled = currentPage >= pages - 1;
+
+    const tbody = $('tbl').tBodies[0];
+    if (!visible.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="cue">조건에 해당하는 학생 기록이 없습니다.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = visible.map(r => `
+      <tr data-no="${r.no}" class="${sel === r.no ? 'sel' : ''}" tabindex="0">
+        <td class="num">${r.no}</td>
+        <td>
+          <strong>${esc(r.name)}</strong>
+          ${r.ok ? `<span class="fb-state${r.fb ? ' done' : ''}">${r.fb ? '피드백 완료' : '대기'}</span>` : ''}
+        </td>
+        <td>
+          ${r.ok ? `<span class="q-clamp">${esc(r.q)}</span>` : '<span class="tag no">미제출</span>'}
+        </td>
+        <td>${r.ok ? esc(r.nx) : ''}</td>
+        <td class="num">${r.ok ? fmt(r.t) : ''}</td>
+        <td class="num">${r.ok ? `${r.hints}회${r.chats ? ' · 대화 ' + r.chats : ''}${r.flag ? ' <span class="tag flag">신고</span>' : ''}` : ''}</td>
+      </tr>
+    `).join('');
+
+    const labels = ['번호', '학생', '질문', '다음 확인', '소요', '힌트'];
+    [...tbody.rows].forEach(tr => {
+      [...tr.cells].forEach((td, i) => { td.dataset.l = labels[i]; });
+      const go = () => {
+        sel = Number(tr.dataset.no);
+        drawTeacher();
+        drawDetail();
+      };
+      tr.addEventListener('click', go);
+      tr.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          go();
+        }
+      });
+    });
+  }
+
+  $('studentSearch').addEventListener('input', e => {
+    searchQuery = e.target.value.trim();
+    currentPage = 0;
+    drawTeacher();
+  });
+
+  $('prevPage').addEventListener('click', () => {
+    if (currentPage > 0) {
+      currentPage--;
+      drawTeacher();
+      drawDetail();
+    }
+  });
+
+  $('nextPage').addEventListener('click', () => {
+    currentPage++;
+    drawTeacher();
+    drawDetail();
+  });
+
+  function drawDetail(feedbackSavedMsg = '') {
+    const r = ROWS.find(x => x.no === sel);
+    const panel = $('detail');
+    if (!r) {
+      panel.innerHTML = '<p class="cue">왼쪽 목록에서 학생을 선택해 주세요.</p>';
+      return;
+    }
+    if (!r.ok) {
+      panel.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <h3>${r.no}번 ${esc(r.name)}</h3>
+            <p class="detail-meta">4차시 기록 미제출</p>
+          </div>
+          <span class="tag no">미제출</span>
+        </div>
+        <p class="cue" style="margin-top:14px">아직 기록을 제출하지 않았습니다. 다음 수업 시작 때 지난 기록 확인을 안내해 주세요.</p>
+      `;
+      return;
+    }
+
+    const b = r.before;
+    const compareBlock = (r.hints || r.chats)
+      ? `
+        <div class="cmp-wrap${r.flag ? ' flagged' : ''}">
+          <p class="cmp-hint">${r.flag ? '<span class="tag flag">도움 안 됨 신고됨</span> ' : ''}받은 코치 힌트: ${r.hintText.length ? r.hintText.map(esc).join(' / ') : '없음 (대화만 이용)'}</p>
+          <div class="cmp">
+            <div class="cmp-col">
+              <h4>코치 전</h4>
+              <p>${esc(b?.q || '-')}</p>
+              <p class="cue">${esc(b?.nx || '')}</p>
+            </div>
+            <div class="cmp-col after">
+              <h4>코치 후 (제출본)</h4>
+              <p>${esc(r.q)}</p>
+              <p class="cue">${esc(r.nx)}</p>
+            </div>
+          </div>
+        </div>
+      `
+      : '<p class="cue" style="margin-top:12px">AI 코치 없이 스스로 작성한 기록입니다.</p>';
+
+    panel.innerHTML = `
+      <div class="detail-head">
+        <div>
+          <h3>${r.no}번 ${esc(r.name)}</h3>
+          <p class="detail-meta">소요 ${fmt(r.t)} · AI 힌트 ${r.hints}회${r.chats ? ' · 대화 ' + r.chats + '턴' : ''} · ${r.lv ? '질문 ' + r.lv + '단계' : '미채점'}</p>
+        </div>
+        ${r.flag ? '<span class="tag flag">신고 확인 필요</span>' : ''}
+      </div>
+
+      ${compareBlock}
+
+      <dl class="detail-dl">
+        <div class="detail-dl-row">
+          <dt>관찰</dt>
+          <dd>${esc(r.obs)}</dd>
+        </div>
+        <div class="detail-dl-row">
+          <dt>근거와 현재 생각</dt>
+          <dd>${esc(r.ev)}</dd>
+        </div>
+        <div class="detail-dl-row">
+          <dt>다음 계획</dt>
+          <dd>${esc(r.nx)}</dd>
+        </div>
+      </dl>
+
+      <div class="lv-box">
+        <h4>질문 단계 채점 (교사)</h4>
+        <p class="cue">구체성·근거 연결·후속 질문 기준으로 판단합니다. AI는 점수를 매기지 않습니다.</p>
+        <div class="lv-pick" role="group" aria-label="질문 단계 선택">
+          ${[1, 2, 3].map(n => `<button type="button" class="chip" data-lv="${n}" aria-pressed="${r.lv === n ? 'true' : 'false'}">${n}단계</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="fb-box">
+        <label for="fbIn">교사 짧은 피드백</label>
+        <textarea id="fbIn" rows="2" placeholder="예: 비교할 조건을 하나만 정해 볼까요?">${esc(r.fb)}</textarea>
+        <div class="fb-actions">
+          <button type="button" class="small" id="fbSave">피드백 저장</button>
+        </div>
+        ${feedbackSavedMsg ? `<div class="status-msg" role="status">${esc(feedbackSavedMsg)}</div>` : ''}
+      </div>
+    `;
+
+    $('fbSave').addEventListener('click', () => {
+      r.fb = $('fbIn').value.trim();
+      if (r.no === 26) {
+        try { localStorage.setItem('tamgulog-me', JSON.stringify(r)); } catch (e) {}
+      }
+      drawTeacher();
+      drawDetail(`${r.name} 학생 피드백을 저장했습니다.`);
+    });
+
+    panel.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => {
+      r.fb = ($('fbIn')?.value ?? r.fb).trim();
+      r.lv = Number(b.dataset.lv);
+      if (r.no === 26) {
+        try { localStorage.setItem('tamgulog-me', JSON.stringify(r)); } catch (e) {}
+      }
+      drawTeacher();
+      drawDetail();
+    }));
+  }
+
+  const TL = [
+    { d: '1차시 · 9월 2주', lv: 1, h: 1, from: '', q: '습도는 왜 생길까?', obs: '비 오는 날 교실 창문에 물방울이 맺혔다.', ev: '인터넷에서 봤다.', nx: '더 조사하기', fb: '물방울이 맺힌 조건을 하나 더 적어 볼까요?' },
+    { d: '2차시 · 9월 3주', lv: 2, h: 1, from: '1차시', q: '비 오는 날 교실 습도는 맑은 날보다 높을까?', obs: '습도계: 비 오는 날 78%, 맑은 날 52%.', ev: '교실 습도계 측정값. 비 오는 날이 더 높다고 생각한다.', nx: '같은 시각에 다시 재기', fb: '측정 시각을 맞춘 점이 좋아요.' },
+    { d: '3차시 · 9월 4주', lv: 2, h: 0, from: '2차시', q: '창문을 열면 교실 습도가 바뀔까?', obs: '창문 10분 열기 전 65%, 연 뒤 70%.', ev: '측정값. 바깥 습도가 더 높아서 올라간 것 같다.', nx: '바깥 습도도 같이 재기', fb: '' },
+    { d: '4차시 · 10월 1주', lv: 3, h: 0, from: '3차시', q: '<mark>바깥 습도가 교실보다 높을 때</mark> 창문을 열면 교실 습도는 얼마나 오를까?', obs: '바깥 74%, 교실 63% → 10분 뒤 69%.', ev: '3차시 결과를 바탕으로 바깥 습도를 함께 측정했다. 바깥과의 차이가 클수록 많이 오른다고 생각한다.', nx: '차이가 작은 날 한 번 더 비교', fb: '지난 기록의 한계를 질문에 반영했어요.' }
+  ];
+
+  function drawTimeline() {
+    let entries = TL.slice();
+    try {
+      const me = JSON.parse(localStorage.getItem('tamgulog-me') || 'null');
+      if (me && me.q && me.subject === 'sci') {
+        entries = [...TL.slice(0, 3), {
+          d: '4차시 · 방금 제출 (체험)',
+          lv: me.lv || 0,
+          h: me.hints || 0,
+          from: '3차시',
+          q: me.q,
+          obs: me.obs,
+          ev: me.ev,
+          nx: me.nx,
+          fb: me.fb,
+          own: true
+        }];
+      }
+    } catch (e) {}
+
+    const lvLabel = t => t.lv ? `질문 ${t.lv}단계` : '교사 채점 전';
+
+    $('qchart').innerHTML = entries.map(t => `
+      <div class="qcol">
+        <div class="qbar" aria-hidden="true">${[1, 2, 3].map(n => `<i class="${n <= t.lv ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="qlab">
+          <b>${esc(t.d.split(' · ')[0])}</b>
+          <span>${lvLabel(t)}</span>
+          ${t.h ? `<span class="tag flag">힌트 ${t.h}회</span>` : '<span>스스로 작성</span>'}
+          ${t.from ? `<span>${esc(t.from)} 기록에서 이어짐</span>` : ''}
+        </div>
+      </div>
+    `).join('');
+
+    $('tl').innerHTML = entries.map(t => `
+      <li class="${t.lv === 3 ? 'lv3' : ''}">
+        <div class="tl-head">
+          <span>${esc(t.d)} · <span class="tl-lv">${lvLabel(t)}</span></span>
+          ${t.h ? `<span class="tag flag">AI 힌트 ${t.h}회</span>` : '<span>스스로 작성</span>'}
+        </div>
+        <div class="q">${t.own ? esc(t.q) : t.q}</div>
+        <dl>
+          <dt>관찰</dt><dd>${esc(t.obs)}</dd>
+          <dt>근거·생각</dt><dd>${esc(t.ev)}</dd>
+          <dt>다음 계획</dt><dd>${esc(t.nx)}</dd>
+        </dl>
+        ${t.fb ? `<div class="fb">선생님: ${esc(t.fb)}</div>` : ''}
+      </li>
+    `).join('');
+  }
+
+  function route() {
+    const hash = location.hash.slice(1);
+    const v = ['student', 'teacher', 'timeline'].includes(hash) ? hash : 'student';
+    ['student', 'teacher', 'timeline'].forEach(x => {
+      $('v-' + x).hidden = x !== v;
+    });
+    document.querySelectorAll('.topnav a').forEach(a => {
+      if (a.dataset.v === v) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (v === 'teacher') {
+      drawTeacher();
+      drawDetail();
+    }
+    if (v === 'timeline') {
+      drawTimeline();
+    }
+  }
+
+  window.addEventListener('hashchange', route);
+  drawFields();
+  route();
+  checkHealth();
 }
 </script>
 </body>

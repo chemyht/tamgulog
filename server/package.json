@@ -1,0 +1,7 @@
+{
+  "name": "tamgulog-proxy",
+  "private": true,
+  "description": "탐구로그 AI 질문 코치용 로컬 프록시 (의존 패키지 없음)",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
