@@ -1760,9 +1760,9 @@ tbody tr:focus-visible {
 
   // ---- AI 코치: 힌트 최대 2회 + 원하면 이야기하기 ----
   // 공개 링크(GitHub Pages)에서 AI를 쓰려면 Cloudflare Worker 주소를 넣는다. 키는 Worker에만 있고 이 파일에는 없다.
-  const COACH_API_URL = 'tamgulog-coach.yoonha1029.workers.dev'; // 예: 'https://tamgulog-coach.내계정.workers.dev'
+  const COACH_API_URL = 'https://tamgulog-coach.yoonha1029.workers.dev'; // 예: 'https://tamgulog-coach.내계정.workers.dev'
   const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname) && location.protocol.startsWith('http');
-  const API = isLocal ? '' : COACH_API_URL.replace(/\/$/, '');
+  const API = isLocal ? '' : (COACH_API_URL && !/^https?:\/\//.test(COACH_API_URL) ? 'https://' + COACH_API_URL : COACH_API_URL).replace(/\/$/, '');
 
   async function checkHealth() {
     // 이 컴퓨터(localhost)의 프록시나 공개 Worker가 있을 때만 AI를 쓴다. 그 밖에는 규칙 기반 힌트로 동작한다.
