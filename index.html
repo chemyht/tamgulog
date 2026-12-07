@@ -1248,6 +1248,17 @@ tbody tr:focus-visible {
 .lv-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .done-actions { margin-top: 10px; }
 
+/* 학생부 기초 자료 (교사용) */
+.sb-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.sb-box h4 { margin: 0 0 4px; font-size: 14px; }
+.sb-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.sb-list li { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; line-height: 1.5; }
+.sb-list li b { display: block; font-size: 13px; color: var(--ink-muted); font-weight: 500; }
+.sb-box textarea { width: 100%; min-height: 150px; margin-top: 8px; }
+.sb-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--ink-muted); }
+.sb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sb-ok { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; min-height: 44px; }
+
 /* AI 코치 대화 */
 .chat-log { display: grid; gap: 10px; margin-top: 12px; max-height: 360px; overflow-y: auto; }
 .msg { padding: 10px 12px; border-radius: var(--radius-md); font-size: 15px; line-height: 1.55; }
@@ -2264,7 +2275,11 @@ tbody tr:focus-visible {
         </div>
         ${feedbackSavedMsg ? `<div class="status-msg" role="status">${esc(feedbackSavedMsg)}</div>` : ''}
       </div>
+
+      ${sbBlock(r)}
     `;
+
+    bindSb(r);
 
     $('fbSave').addEventListener('click', () => {
       r.fb = $('fbIn').value.trim();
@@ -2292,6 +2307,121 @@ tbody tr:focus-visible {
     { d: '3차시 · 9월 4주', lv: 2, h: 0, from: '2차시', q: '창문을 열면 교실 습도가 바뀔까?', obs: '창문 10분 열기 전 65%, 연 뒤 70%.', ev: '측정값. 바깥 습도가 더 높아서 올라간 것 같다.', nx: '바깥 습도도 같이 재기', fb: '' },
     { d: '4차시 · 10월 1주', lv: 3, h: 0, from: '3차시', q: '<mark>바깥 습도가 교실보다 높을 때</mark> 창문을 열면 교실 습도는 얼마나 오를까?', obs: '바깥 74%, 교실 63% → 10분 뒤 69%.', ev: '3차시 결과를 바탕으로 바깥 습도를 함께 측정했다. 바깥과의 차이가 클수록 많이 오른다고 생각한다.', nx: '차이가 작은 날 한 번 더 비교', fb: '지난 기록의 한계를 질문에 반영했어요.' }
   ];
+
+  // 내 타임라인 예시 학생(1번)의 4차시 기록을 타임라인과 맞춘다
+  Object.assign(ROWS[0], { q: TL[3].q.replace(/<\/?mark>/g, ''), obs: TL[3].obs, ev: TL[3].ev, nx: TL[3].nx, hints: TL[3].h, lv: TL[3].lv, before: null, hintText: [] });
+
+  /* ---------- 학생부 기초 자료 (교사 화면 전용) ----------
+     교사가 채점한 질문 단계와 차시별 기록을 사실 중심으로 모아 보여 주고, 규칙으로 초안 문장을 만든다.
+     AI가 쓴 문장이 아니며 학생에게는 보이지 않는다. 기재 여부와 문장은 교사가 정한다. */
+  const SB_TOPIC = '기권과 날씨 단원의 습도 탐구';
+
+  function sessionsOf(r) {
+    const plain = t => String(t || '').replace(/<\/?mark>/g, '');
+    const cur = { d: '4차시', lv: r.lv || 0, h: r.hints || 0, q: r.q, obs: r.obs, ev: r.ev, nx: r.nx, fb: r.fb };
+    if (r.no === 1 || r.no === 26) {
+      const prior = TL.slice(0, 3).map(t => ({ d: t.d.split(' · ')[0], lv: t.lv, h: t.h, q: plain(t.q), obs: t.obs, ev: t.ev, nx: t.nx, fb: t.fb }));
+      return [...prior, cur];
+    }
+    return [cur];
+  }
+
+  const SB_LV = {
+    1: '궁금한 점을 질문으로 표현하는 단계에 있음',
+    2: '비교할 대상과 근거를 함께 제시하는 단계로 구체화함',
+    3: '앞선 기록의 한계를 반영해 다음에 확인할 조건을 정하는 단계에 이름'
+  };
+
+  function sbDraft(r) {
+    const ss = sessionsOf(r);
+    const first = ss[0];
+    const last = ss[ss.length - 1];
+    const out = [];
+    if (ss.length > 1) {
+      if (first.q !== last.q) out.push(`${SB_TOPIC} 활동에서 "${first.q}"라는 질문으로 시작하여 ${ss.length}차시에 걸쳐 "${last.q}"로 질문을 바꾸어 나감.`);
+      else out.push(`${SB_TOPIC} 활동에서 "${last.q}"라는 질문으로 ${ss.length}차시에 걸쳐 탐구를 이어 감.`);
+      const lvs = ss.map(t => t.lv).filter(Boolean);
+      if (lvs.length > 1 && lvs[lvs.length - 1] > lvs[0]) out.push(`질문 단계가 ${lvs[0]}단계에서 ${lvs[lvs.length - 1]}단계로 높아져 ${SB_LV[last.lv] || ''}.`);
+      else out.push(`${SB_LV[last.lv] || ''}.`);
+    } else {
+      out.push(`${SB_TOPIC} 활동에서 "${last.q}"라는 질문을 세우고 ${SB_LV[last.lv] || ''}.`);
+    }
+    if (last.ev) out.push(`근거로 "${last.ev}"를 제시함.`);
+    if (last.nx) out.push(`다음 탐구로 "${last.nx}"를 계획함.`);
+    return out.join(' ').replace(/\.\.|\s+\./g, '.');
+  }
+
+  function sbBlock(r) {
+    const ss = sessionsOf(r);
+    const facts = ss.map(t => `
+      <li><b>${esc(t.d)} · ${t.lv ? '질문 ' + t.lv + '단계 (교사 채점)' : '미채점'} · ${t.h ? 'AI 힌트 ' + t.h + '회' : '스스로 작성'}</b>${esc(t.q)}${t.fb ? `<br><span class="cue">교사 피드백: ${esc(t.fb)}</span>` : ''}</li>`).join('');
+    const scored = Boolean(r.lv);
+    return `
+      <div class="sb-box" id="sbBox">
+        <h4>학생부 기초 자료 (교사용)</h4>
+        <p class="cue">학생에게는 보이지 않습니다. 교사가 채점한 질문 단계와 차시별 기록을 규칙으로 정리한 초안이며, AI가 쓴 문장이 아닙니다. 기재 전에 학생부 기재요령과 학교 지침을 확인하고, 사실과 다른 부분은 고쳐 쓰세요.</p>
+        <ul class="sb-list">${facts}</ul>
+        <div class="sb-actions">
+          <button type="button" class="ghost small" id="sbMake"${scored ? '' : ' disabled'}>초안 만들기</button>
+        </div>
+        ${scored ? '' : '<p class="cue">질문 단계를 먼저 채점하면 초안을 만들 수 있어요.</p>'}
+        <label for="sbIn" class="cue" style="display:block;margin-top:10px">기초 자료 초안 (직접 고쳐 쓸 수 있어요)</label>
+        <textarea id="sbIn" rows="6" placeholder="초안 만들기를 누르거나 직접 적어 보세요.">${esc(r.sb || '')}</textarea>
+        <div class="sb-meta"><span id="sbCount"></span><span id="sbMsg" role="status"></span></div>
+        <div class="sb-actions"><button type="button" class="small" id="sbCopy">복사</button></div>
+        <label class="sb-ok"><input type="checkbox" id="sbOk"${r.sbOk ? ' checked' : ''}> 교사가 확인했어요 (사실과 맞는지 확인함)</label>
+      </div>
+    `;
+  }
+
+  function bindSb(r) {
+    const box = $('sbBox');
+    if (!box) return;
+    const persist = () => {
+      if (r.no === 26) { try { localStorage.setItem('tamgulog-me', JSON.stringify(r)); } catch (e) {} }
+    };
+    const count = () => { $('sbCount').textContent = `${$('sbIn').value.length}자`; };
+    count();
+    $('sbIn').addEventListener('input', () => {
+      r.sb = $('sbIn').value;
+      r.sbOk = false;
+      $('sbOk').checked = false;
+      count();
+      persist();
+    });
+    $('sbMake').addEventListener('click', () => {
+      if ($('sbIn').value.trim() && !$('sbOk').dataset.warned) {
+        $('sbMsg').textContent = '이미 쓴 내용이 있어요. 한 번 더 누르면 초안으로 바꿔요.';
+        $('sbOk').dataset.warned = '1';
+        return;
+      }
+      delete $('sbOk').dataset.warned;
+      $('sbIn').value = sbDraft(r);
+      r.sb = $('sbIn').value;
+      r.sbOk = false;
+      $('sbOk').checked = false;
+      $('sbMsg').textContent = '초안을 만들었어요. 사실과 맞는지 읽고 고쳐 쓰세요.';
+      count();
+      persist();
+    });
+    $('sbOk').addEventListener('change', () => {
+      r.sbOk = $('sbOk').checked && Boolean($('sbIn').value.trim());
+      $('sbOk').checked = r.sbOk;
+      $('sbMsg').textContent = r.sbOk ? '확인 표시를 저장했어요.' : '내용을 쓴 뒤 확인 표시를 할 수 있어요.';
+      persist();
+    });
+    $('sbCopy').addEventListener('click', async () => {
+      const text = $('sbIn').value;
+      if (!text.trim()) { $('sbMsg').textContent = '복사할 내용이 없어요.'; return; }
+      try {
+        await navigator.clipboard.writeText(text);
+        $('sbMsg').textContent = '복사했어요.';
+      } catch (e) {
+        $('sbIn').select();
+        $('sbMsg').textContent = '자동 복사가 안 돼요. 선택된 글을 Ctrl+C로 복사하세요.';
+      }
+    });
+  }
 
   function drawTimeline() {
     let entries = TL.slice();
