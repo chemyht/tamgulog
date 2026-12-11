@@ -15,7 +15,7 @@ function setup(env) {
     maxTokens: Number(env.OPENAI_MAX_TOKENS || 1200),
     effort: env.OPENAI_REASONING_EFFORT || ''
   };
-  inst = createCoach(cfg, EXAMPLES, { cache: {}, log: o => console.log(JSON.stringify(o)) });
+  inst = createCoach(cfg, EXAMPLES, { cache: {}, log: o => console.log(JSON.stringify(o)) }, CURRICULUM);
   limiter = makeLimiter(Number(env.RATE_LIMIT_PER_MIN || 20));
 }
 

@@ -28,6 +28,27 @@ export function parseExamples(files) {
   return out;
 }
 
+/* ---------- 성취기준 md 읽기 (data/curriculum) ---------- */
+export function parseCurriculum(files) {
+  const out = [];
+  for (const text of files) {
+    const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    const subj = SUBJ[(fm && (fm[1].match(/교과:\s*(\S+)/) || [])[1]) || ''];
+    if (!subj) continue;
+    for (const part of text.split(/^##\s+(?!#)/m).slice(1)) {
+      const unit = part.split(/\r?\n/)[0].trim();
+      const act = (part.match(/^-\s*탐구 활동[:：]\s*(.+)$/m) || [])[1] || '';
+      for (const blk of part.split(/^###\s+/m).slice(1)) {
+        const code = (blk.match(/^\[([^\]]+)\]/) || [])[1];
+        const std = (blk.match(/^-\s*성취기준[:：]\s*(.+)$/m) || [])[1];
+        if (!code || !std) continue;
+        out.push({ subj, unit, code, text: std.trim(), note: ((blk.match(/^-\s*해설[:：]\s*(.+)$/m) || [])[1] || '').trim(), act: act.trim() });
+      }
+    }
+  }
+  return out;
+}
+
 /* ---------- 유사도 ---------- */
 const cos = (a, b) => {
   let s = 0, x = 0, y = 0;
@@ -65,12 +86,22 @@ const SYSTEM = [
   '5. 학생이 쓰지 않은 관찰 결과나 실험 결과를 지어내지 않습니다.',
   "6. '참고 예시'는 어떤 점을 짚어야 좋은 기록이 되는지 보는 자료입니다. 예시 문장을 그대로 옮기지 않고, '개선 기록'은 언급하거나 그대로 쓰지 않습니다.",
   '7. 점수나 등급을 매기지 않습니다. 이름·학번 등 개인정보는 묻지 않습니다.',
-  '8. 끝에는 학생이 다음에 생각하거나 해 볼 것 한 가지를 질문이나 제안으로 남깁니다.'
+  '8. 끝에는 학생이 다음에 생각하거나 해 볼 것 한 가지를 질문이나 제안으로 남깁니다.',
+  "9. '교육과정 성취기준'이 있으면 다룰 개념의 범위와 수준을 정하는 기준으로 씁니다. 개념 설명은 성취기준과 해설 범위 안에서 하고, 해설에서 다루지 않는다고 한 내용은 깊게 설명하지 않습니다. 성취기준 코드나 문장을 학생에게 그대로 읽어 주지 말고, 학생의 질문이 성취기준의 핵심 개념과 이어지도록 방향을 잡아 줍니다.",
+  "10. 학생이 쓰지 않은 칸('이번 수업에서 쓰지 않음')은 채우라고 요구하지 않습니다."
 ].join('\n');
 
-function recordBlock(record, prev, focus, examples, given) {
+function recordBlock(record, prev, focus, examples, given, stds) {
   const lines = ['[학생 기록]'];
-  for (const k of KEYS) lines.push(`${LABEL[k]}: ${record[k] || '(비어 있음)'}`);
+  for (const k of KEYS) lines.push(`${LABEL[k]}: ${record[k] || '(이번 수업에서 쓰지 않음)'}`);
+  if (stds && stds.length) {
+    lines.push('', `[교육과정 성취기준${stds[0].auto ? ' (학생 기록과 가까운 것을 자동 검색)' : ' (교사가 선택)'}]`);
+    for (const std of stds) {
+      lines.push(`단원: ${std.unit}`, `[${std.code}] ${std.text}`);
+      if (std.note) lines.push(`해설: ${std.note}`);
+      if (std.act) lines.push(`교육과정 탐구 활동 예: ${std.act}`);
+    }
+  }
   if (prev && (prev.q || prev.nx)) {
     lines.push('', '[지난 차시 기록]', `질문: ${prev.q || ''}`, `다음 계획: ${prev.nx || ''}`);
   }
@@ -125,7 +156,8 @@ export function makeLimiter(perMin) {
 /* ---------- 코치 ---------- */
 // cfg: { key, base, model, embedModel, maxTurns, maxHints, maxTokens, effort }
 // hooks: { cache: {}, saveCache(), log(obj) }
-export function createCoach(cfg, examples, hooks = {}) {
+export function createCoach(cfg, examples, hooks = {}, curriculum = []) {
+  const CUR = curriculum;
   const cache = hooks.cache || {};
   const log = hooks.log || (() => {});
   const EX = examples;
@@ -171,8 +203,9 @@ export function createCoach(cfg, examples, hooks = {}) {
       initP = (async () => {
         if (!cfg.key) return;
         try {
-          const v = await embed(EX.map(e => e.weak));
+          const v = await embed(EX.map(e => e.weak).concat(CUR.map(c => c.text)));
           EX.forEach((e, i) => { e.vec = v[i]; });
+          CUR.forEach((c, i) => { c.vec = v[EX.length + i]; });
           embedMode = 'openai';
         } catch (e) {
           log({ warn: '임베딩 준비 실패, 문자 유사도로 대체: ' + e.message });
@@ -180,6 +213,28 @@ export function createCoach(cfg, examples, hooks = {}) {
       })();
     }
     return initP;
+  }
+
+  /* 성취기준: 교사가 고른 코드를 찾고, 없으면 학생 질문과 가장 가까운 성취기준을 자동 검색한다 */
+  async function findStandards(subj, codes, record) {
+    const hits = codes.map(code => CUR.find(c => c.code === code && c.subj === subj)).filter(Boolean);
+    if (hits.length) return hits;
+    const one = await autoStandard(subj, record);
+    return one ? [one] : [];
+  }
+
+  async function autoStandard(subj, record) {
+    const pool = CUR.filter(c => c.subj === subj);
+    const q = [record.q, record.obs].filter(Boolean).join(' ');
+    if (!pool.length || !q) return null;
+    let best = null, bs = -1, useVec = embedMode === 'openai' && !authFailed && pool.every(c => c.vec);
+    let qv = null;
+    if (useVec) { try { qv = (await embed([q]))[0]; } catch (e) { useVec = false; } }
+    for (const c of pool) {
+      const sc = useVec ? cos(qv, c.vec) : jaccard(q, c.text);
+      if (sc > bs) { bs = sc; best = c; }
+    }
+    return bs >= (useVec ? 0.3 : 0.08) ? Object.assign({ auto: true }, best) : null;
   }
 
   /* 검색(RAG): 교과로 거르고, 보완이 가장 필요한 항목을 찾아 비슷한 예시를 고른다 */
@@ -208,7 +263,7 @@ export function createCoach(cfg, examples, hooks = {}) {
   }
 
   function health() {
-    return { ok: true, ai: Boolean(cfg.key) && !authFailed, model: cfg.model, embed: embedMode, examples: EX.length, maxTurns: cfg.maxTurns, maxHints: cfg.maxHints };
+    return { ok: true, ai: Boolean(cfg.key) && !authFailed, model: cfg.model, embed: embedMode, examples: EX.length, standards: CUR.length, maxTurns: cfg.maxTurns, maxHints: cfg.maxHints };
   }
 
   // body: { mode: 'hint'|'chat', subject, record, prev, focus, hintsGiven: [], history: [{role, text}] }
@@ -218,7 +273,7 @@ export function createCoach(cfg, examples, hooks = {}) {
     if (!['sci', 'soc', 'tech'].includes(subj)) return [400, { error: 'bad_subject' }];
     const record = {};
     for (const k of KEYS) record[k] = mask(body.record && body.record[k]);
-    if (!KEYS.every(k => record[k].trim())) return [400, { error: 'record_incomplete' }];
+    if (!record.q.trim()) return [400, { error: 'record_incomplete' }];
     if (!cfg.key || authFailed) return [503, { error: 'ai_unavailable' }];
 
     const given = Array.isArray(body.hintsGiven) ? body.hintsGiven.slice(0, 3).map(t => mask(t).slice(0, 320)) : [];
@@ -236,7 +291,9 @@ export function createCoach(cfg, examples, hooks = {}) {
     await init();
     const prev = body.prev ? { q: mask(body.prev.q), nx: mask(body.prev.nx) } : null;
     const { focus, examples: exs } = await retrieve(subj, record, KEYS.includes(body.focus) ? body.focus : null);
-    const block = recordBlock(record, prev, focus, exs, given);
+    const codes = (Array.isArray(body.standard) ? body.standard : [body.standard]).filter(c => typeof c === 'string' && c).slice(0, 5).map(c => c.slice(0, 40));
+    const stds = await findStandards(subj, codes, record);
+    const block = recordBlock(record, prev, focus, exs, given, stds);
     const messages = [{ role: 'system', content: SYSTEM }];
     if (mode === 'hint') {
       messages.push({
@@ -268,9 +325,9 @@ export function createCoach(cfg, examples, hooks = {}) {
         text = '그 부분을 조금 더 구체적으로 말해 줄래요? 기록의 어느 칸과 관련된 궁금증인지 알려 주면 이어서 도울게요.';
       }
     }
-    log({ t: new Date().toISOString(), mode, subj, focus, turn: mode === 'chat' ? coachCount + 1 : given.length + 1, how, rejected: reasons, ex: exs.map(e => e.id) });
+    log({ t: new Date().toISOString(), mode, subj, focus, std: stds.map(x => (x.auto ? 'auto:' : '') + x.code).join(','), turn: mode === 'chat' ? coachCount + 1 : given.length + 1, how, rejected: reasons, ex: exs.map(e => e.id) });
     return [200, {
-      text, focus, mode, how, ex: exs.map(e => e.id),
+      text, focus, mode, how, ex: exs.map(e => e.id), std: stds.map(x => x.code),
       remaining: mode === 'chat' ? cfg.maxTurns - coachCount - 1 : cfg.maxHints - given.length - 1
     }];
   }

@@ -9,6 +9,7 @@ const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data', 'question-pairs');
+const CUR_DIR = path.join(ROOT, 'data', 'curriculum');
 const CACHE_DIR = path.join(__dirname, '.cache');
 const LOG_DIR = path.join(__dirname, 'logs');
 
@@ -45,6 +46,12 @@ function readExamples(core) {
   return core.parseExamples(files.map(f => fs.readFileSync(path.join(DATA_DIR, f), 'utf8')));
 }
 
+function readCurriculum(core) {
+  let files = [];
+  try { files = fs.readdirSync(CUR_DIR).filter(f => f.endsWith('.md')); } catch (e) { return []; }
+  return core.parseCurriculum(files.map(f => fs.readFileSync(path.join(CUR_DIR, f), 'utf8')));
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -63,7 +70,8 @@ function send(res, code, obj) {
 (async function main() {
   const core = await import(pathToFileURL(path.join(__dirname, 'core.mjs')).href);
   const EX = readExamples(core);
-  console.log(`질문쌍 ${EX.length}개 불러옴 (${DATA_DIR})`);
+  const CUR = readCurriculum(core);
+  console.log(`질문쌍 ${EX.length}개, 성취기준 ${CUR.length}개 불러옴`);
 
   const cacheFile = path.join(CACHE_DIR, 'embeddings.json');
   let cache = {};
@@ -73,7 +81,7 @@ function send(res, code, obj) {
     cache,
     saveCache() { fs.mkdirSync(CACHE_DIR, { recursive: true }); fs.writeFileSync(cacheFile, JSON.stringify(cache)); },
     log(o) { console.log(JSON.stringify(o)); }
-  });
+  }, CUR);
   const limited = core.makeLimiter(RATE);
 
   const server = http.createServer(async (req, res) => {

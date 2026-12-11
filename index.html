@@ -213,6 +213,7 @@ a {
 .topbar-tools {
   display: flex;
   align-items: center;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -270,6 +271,13 @@ main {
   margin-top: 4px;
   font-size: 14px;
   color: var(--ink-muted);
+}
+
+.page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .subject-select {
@@ -1131,6 +1139,11 @@ tbody tr:focus-visible {
     display: none;
   }
 
+  .theme-btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
   .topnav {
     order: 3;
     width: 100%;
@@ -1243,6 +1256,36 @@ tbody tr:focus-visible {
 .prev-strip b { display: block; font-size: 13px; color: var(--ink-muted); margin-bottom: 4px; }
 .prev-strip p { margin: 0; }
 .prev-strip .prev-nx { color: var(--ink-muted); margin-top: 2px; }
+/* 수업 방식: 일상 수업 / 프로젝트 수업 */
+.class-setup { display: grid; gap: 10px; margin-bottom: 16px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.setup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.setup-label { min-width: 64px; font-size: 14px; font-weight: 500; color: var(--ink-muted); }
+.setup-row select { max-width: 100%; }
+.setup-row.top { align-items: flex-start; }
+.setup-row.top .setup-label { padding-top: 11px; }
+.std-pick { flex: 1 1 320px; min-width: 0; }
+.std-pick > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 8px 36px 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); font-size: 15px; position: relative; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.std-pick > summary::-webkit-details-marker { display: none; }
+.std-pick > summary::after { content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); }
+.std-pick[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.std-panel { margin-top: 6px; max-height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 12px 10px; background: var(--surface); }
+.std-unit { margin-top: 8px; }
+.std-panel label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.std-panel label.u { font-weight: 700; }
+.std-panel input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
+.std-panel .code { color: var(--ink-muted); }
+.no-link .prev-strip, .no-coach .coach-card { display: none; }
+.mode-daily .step-tabs, .mode-daily .prev-strip, .mode-daily .summary-strip,
+.mode-daily #prevStep, .mode-daily #nextStep, .mode-daily .support-column,
+.mode-daily .step-guide-row { display: none; }
+.mode-daily .student-layout { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+#tbl.daily th:nth-child(4), #tbl.daily td:nth-child(4) { display: none; }
+.qlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.qlist li { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.qlist .d { display: block; font-size: 13px; color: var(--ink-muted); margin-bottom: 2px; }
+.qlist .fb { margin-top: 6px; font-size: 14px; color: var(--ink-muted); }
+details.sb-box > summary { cursor: pointer; font-size: 14px; font-weight: 700; padding: 12px 0; }
+.detail-head + .lv-box { border-top: 0; padding-top: 0; }
 .lv-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .lv-box h4 { margin: 0 0 4px; font-size: 14px; }
 .lv-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -1286,39 +1329,33 @@ tbody tr:focus-visible {
         <path d="M8 11h6"/>
       </svg>
       <span class="brand-name">탐구로그</span>
-      <span class="brand-sub">3분 탐구 기록</span>
     </a>
 
     <nav class="topnav" aria-label="화면 전환">
       <a href="#student" data-v="student">학생 기록</a>
       <a href="#teacher" data-v="teacher">교사 학급 보기</a>
-      <a href="#timeline" data-v="timeline">내 타임라인</a>
+      <a href="#timeline" data-v="timeline" id="navTimeline">내 타임라인</a>
     </nav>
 
     <div class="topbar-tools">
+      <button type="button" class="theme-btn" id="resetDemoBtn" title="체험 기록을 지우고 초기 25명 상태로 되돌립니다">시연 초기화</button>
       <button type="button" class="theme-btn" id="themeBtn" aria-label="화면 밝기 모드 전환">화면: 자동</button>
     </div>
   </div>
 </header>
 
 <main>
-  <p class="demo-note">시연용 예시 데이터입니다. 실제 학생·학교 정보는 사용하지 않으며 AI 질문 코치는 연결 상태에 따라 AI 또는 규칙 기반으로 동작합니다.</p>
+  <p class="demo-note">예시 데이터로 동작하는 시연 화면입니다.</p>
 
   <!-- 1. 학생 기록 (#student) -->
   <section id="v-student" hidden>
     <div class="page-head">
       <div>
-        <h1>오늘의 탐구 기록</h1>
-        <p class="page-meta" id="studentMeta">중3 과학 · 4차시 · 기권과 날씨</p>
+        <h1 id="studentTitle">오늘의 탐구 기록</h1>
       </div>
-      <label class="subject-select">
-        교과
-        <select id="subj">
-          <option value="sci">과학</option>
-          <option value="soc">사회</option>
-          <option value="tech">기술</option>
-        </select>
-      </label>
+      <div class="page-tools">
+        <button type="button" class="ghost small" id="fillDemoBtn">예시 채우기</button>
+      </div>
     </div>
 
     <div class="student-layout">
@@ -1329,13 +1366,12 @@ tbody tr:focus-visible {
 
         <div class="step-guide-row">
           <p class="step-guide" id="stepHint"></p>
-          <span class="step-req">직접 작성</span>
         </div>
 
         <div id="fields"></div>
 
         <div class="summary-strip">
-          <div class="summary-title">내 기록 요약 (항목을 누르면 이동합니다)</div>
+          <div class="summary-title">내 기록</div>
           <dl class="summary-list" id="summaryList"></dl>
         </div>
 
@@ -1359,10 +1395,10 @@ tbody tr:focus-visible {
               <option value="2">2분</option>
               <option value="3" selected>3분</option>
               <option value="5">5분</option>
+              <option value="0.1667">10초 (시연)</option>
             </select>
           </div>
           <div class="timer" id="timer" aria-live="off">03:00</div>
-          <p class="cue">시간이 지나도 천천히 다듬어 제출할 수 있어요.</p>
         </section>
 
         <section class="support-card coach-card" aria-label="AI 질문 코치">
@@ -1370,14 +1406,14 @@ tbody tr:focus-visible {
             <h2>AI 질문 코치</h2>
             <span class="tag" id="hintBadge">힌트 2회 남음</span>
           </div>
-          <p class="cue" id="hintCue">4개 항목을 모두 직접 쓰면 코치를 쓸 수 있어요.</p>
+          <p class="cue" id="hintCue"></p>
           <div class="coach-actions">
             <button type="button" id="hintBtn" class="ghost" disabled>힌트 보기</button>
             <button type="button" id="talkBtn" class="ghost" disabled>코치와 이야기하기</button>
           </div>
           <div id="chatLog" class="chat-log" aria-live="polite"></div>
           <form id="chatForm" class="chat-form" hidden>
-            <label for="chatIn" class="cue">코치에게 궁금한 것이나 생각을 적어 보세요. 이름·학번 같은 개인정보는 쓰지 마세요.</label>
+            <label for="chatIn" class="cue">개인정보는 쓰지 마세요.</label>
             <textarea id="chatIn" rows="2" maxlength="300" placeholder="예: 이 개념이 무슨 뜻이에요?"></textarea>
             <div class="chat-meta"><span id="chatCount"></span><button type="submit" class="small" id="chatSend">보내기</button></div>
           </form>
@@ -1392,9 +1428,34 @@ tbody tr:focus-visible {
     <div class="page-head">
       <div>
         <h1>학급 기록 보기</h1>
-        <p class="page-meta">3학년 예시 학급 · 중3 과학 · 기권과 날씨 (4차시)</p>
       </div>
     </div>
+
+    <section class="class-setup" aria-label="수업 설정">
+      <div class="setup-row">
+        <span class="setup-label">기록 항목</span>
+        <button type="button" class="chip" data-item="obs">관찰</button>
+        <button type="button" class="chip" aria-pressed="true" disabled>질문</button>
+        <button type="button" class="chip" data-item="ev">근거·생각</button>
+        <button type="button" class="chip" data-item="nx">다음 계획</button>
+        <button type="button" class="chip" data-link>지난 차시 연결</button>
+      </div>
+      <div class="setup-row">
+        <label class="setup-label" for="setSubj">교과</label>
+        <select id="setSubj">
+          <option value="sci">과학</option>
+          <option value="soc">사회</option>
+          <option value="tech">기술</option>
+        </select>
+      </div>
+      <div class="setup-row top">
+        <span class="setup-label">성취기준</span>
+        <details class="std-pick" id="stdPick">
+          <summary id="stdSum"></summary>
+          <div class="std-panel" id="stdPanel"></div>
+        </details>
+      </div>
+    </section>
 
     <div class="stats-strip" id="stats"></div>
 
@@ -1441,15 +1502,13 @@ tbody tr:focus-visible {
   <section id="v-timeline" hidden>
     <div class="page-head">
       <div>
-        <h1>내 탐구 타임라인</h1>
-        <p class="page-meta">예시 학생 · 중3 과학 · 습도 탐구 (1~4차시)</p>
+        <h1 id="timelineTitle">내 탐구 타임라인</h1>
       </div>
     </div>
 
-    <section class="sheet qchart-sheet" aria-label="질문 단계 변화">
+    <section class="sheet qchart-sheet" id="qchartSheet" aria-label="질문 단계 변화">
       <div class="section-heading">
         <h2>질문 단계 변화</h2>
-        <span class="cue">차시별 질문 루브릭 단계 흐름</span>
       </div>
       <div class="qchart" id="qchart"></div>
     </section>
@@ -1458,7 +1517,6 @@ tbody tr:focus-visible {
       <ol class="tl" id="tl"></ol>
       <aside class="support-card rubric-card" aria-label="질문이 자라는 과정">
         <h2>질문이 자라는 과정</h2>
-        <p class="cue">차시별 기록을 이어 보며 질문과 근거가 어떻게 구체화되는지 확인합니다.</p>
         <ol class="rubric">
           <li><b>1단계 · 떠오른 질문</b><span>궁금한 점을 말로 표현합니다.</span></li>
           <li><b>2단계 · 비교할 수 있는 질문</b><span>비교 대상과 근거를 함께 살핍니다.</span></li>
@@ -1541,12 +1599,32 @@ tbody tr:focus-visible {
 
   function drawPrev() {
     const p = PREV[subj];
-    $('prevStrip').innerHTML = `<b>지난 ${esc(p.d)} 기록 · 이어서 생각해 보세요</b><p>${esc(p.q)}</p><p class="prev-nx">지난 다음 계획: ${esc(p.nx)}</p>`;
+    $('prevStrip').innerHTML = `<b>지난 ${esc(p.d)} 기록</b><p>${esc(p.q)}</p><p class="prev-nx">지난 다음 계획: ${esc(p.nx)}</p>`;
   }
 
   const CHECK_SVG = '<svg class="step-check" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>';
 
   let subj = 'sci';
+  // 교사가 정하는 수업 설정: 기록 항목(질문은 항상), 지난 차시 연결, 교과, 단원, 성취기준
+  // 성취기준은 data/curriculum/*.md(2022 개정 교육과정 PDF에서 옮김)와 같은 내용이다. 예시로 일부 단원만 넣었다.
+  // AI 코치 서버는 md 파일에서 성취기준 해설까지 읽어 참고한다. md를 고치면 아래 목록도 같이 고친다.
+  const CURRICULUM = {"sci": [{"u": "과학과 인류의 지속가능한 삶", "s": [["9과01-01", "과학적 탐구 방법을 이해하고, 일상생활의 문제에 대한 과학적 해결 방안을 제안할 수 있다."], ["9과01-02", "과학의 발전이 인류 문명에 미친 영향을 이해하고, 인공지능 등 첨단 과학기술이 가져올 미래 사회의 변화를 조사하여 발표할 수 있다."], ["9과01-03", "인류의 지속가능한 삶을 위한 과학기술의 중요성과 역할에 대해 토의하고, 개인과 사회 차원의 활동 방안을 찾아 실천할 수 있다."]]}, {"u": "생물의 구성과 다양성", "s": [["9과02-01", "세포는 생명 활동이 일어나는 기본 단위임을 이해하고, 세포의 구조와 기능의 관계를 추론할 수 있다."], ["9과02-02", "생물의 유기적 구성 단계를 이해하고, 동물과 식물을 비교하여 분석할 수 있다."], ["9과02-03", "생물다양성을 이해하고, 변이와 생물다양성의 관계를 추론할 수 있다."], ["9과02-04", "종의 개념과 분류 체계를 이해하고, 생물을 계 수준에서 분류할 수 있다."], ["9과02-05", "생물다양성 보전의 필요성을 이해하고, 생물다양성 유지를 위한 방안을 조사하고 실천할 수 있다."]]}, {"u": "날씨와 기후변화", "s": [["9과17-01", "지구 대기권을 4개 권역으로 구분하며, 온실효과와 지구온난화를 복사 평형의 관점으로 설명할 수 있다."], ["9과17-02", "대기 대순환에서 위도별 바람의 특성을 파악하고, 대기 대순환의 역할을 설명할 수 있다."], ["9과17-03", "상대습도, 단열 팽창 및 응결 현상의 관계를 이해하고, 구름의 생성과 강수 과정을 설명할 수 있다."], ["9과17-04", "기압, 기단, 전선의 개념을 이해하고, 일기도에서 저기압과 고기압의 분포에 따른 날씨를 해석할 수 있다."]]}], "soc": [{"u": "세계화 시대, 지리의 힘", "s": [["9사(지리)01-01", "세계 여러 지역의 특성을 해당 지역의 위치와 자연⋅인문환경을 고려하여 추론한다."], ["9사(지리)01-02", "다양한 스케일에서 지역이 서로 연계되어 있음을 공간적 상호 작용의 사례를 통해 파악한다."], ["9사(지리)01-03", "세계의 변화가 지역에 영향을 미치고 지역의 변화가 세계에 영향을 미치는 사례를 조사한다."]]}, {"u": "아시아", "s": [["9사(지리)02-01", "다양한 지리 정보와 매체를 활용하여 아시아의 국가와 주요 도시의 위치를 파악하고 자연환경의 특성을 지도로 표현한다."], ["9사(지리)02-02", "종교와 관련된 아시아의 다양한 문화경관과 생활양식을 파악하고, 세계시민으로서 문화 다양성에 대한 이해와 수용성을 높인다."], ["9사(지리)02-03", "아시아의 인구 특징을 파악하고 지역별 인구 구조 변화를 비교하여 지역 발전의 가능성 및 변화 모습을 추론한다."], ["9사(지리)02-04", "글로컬 관점에서 아시아의 산업 특징과 변화를 파악하고, 이것이 우리나라 산업에 미치는 영향을 탐색한다."]]}, {"u": "인간과 사회생활", "s": [["9사(일사)01-01", "사회화의 의미를 일상생활의 사례를 들어 설명하고, 사회화 과정에서 형성되는 자아 정체성에 대해 성찰한다."], ["9사(일사)01-02", "사회적 지위와 역할의 의미를 설명하고, 일상생활에서 나타나는 역할 갈등 사례와 대응 방안을 탐색한다."], ["9사(일사)01-03", "우리 사회에 나타나는 다양한 갈등과 차별의 사례를 조사하고, 이에 대처하는 시민의 자질에 대해 토의한다."]]}, {"u": "다양한 문화의 이해", "s": [["9사(일사)02-01", "일상생활에서 접하는 문화의 사례를 탐색하고, 이를 바탕으로 문화의 의미와 특징을 도출한다."], ["9사(일사)02-02", "우리 주변에서 활용되는 미디어들을 탐색하고, 미디어를 통해 경험하는 다양한 문화와 정보들을 비판적으로 검토한다."], ["9사(일사)02-03", "여러 집단에서 나타나는 다양한 문화 사례들을 조사하고, 문화를 이해하는 바람직한 태도에 대하여 토의한다."]]}], "tech": [{"u": "기술적 문제해결과 혁신", "s": [["9기가03-01", "기술의 의미와 특성을 이해하고 기술의 발달에 따른 사회의 변화를 파악하며, 미래의 기술과 사회의 변화를 평가하고 예측함으로써 기술에 대한 가치를 인식한다."], ["9기가03-02", "기술의 표준화, 적정 기술과 같은 기술 활용 사례를 탐구하고, 기술이 사회에 미치는 영향을 바르게 인식하여 기술 혁신과 사회 발전에 참여하는 태도를 갖는다."], ["9기가03-03", "기술적 문제 해결 과정의 이해를 바탕으로 문제를 확인하고, 정보를 수집하며, 확산적 사고와 수렴적 사고를 통해 해결방안을 탐색하고 대안을 선정한다."], ["9기가03-04", "기술적 문제 해결 방안을 시각화하고 도면을 작성하며, 올바른 도구를 선택하여 시제품 또는 모형을 제작 및 평가하는 과정에서 협업 능력, 공감 능력과 의사소통 능력을 기른다."], ["9기가03-05", "발명의 개념을 이해하고, 발명 문제 해결 과정을 바탕으로 발명 활동을 체험하여 창조에 대한 자신감을 갖고 발명이 사회에 미친 영향과 가치를 인식한다."], ["9기가03-06", "지식재산권의 종류와 특징을 이해하고, 지식재산과 관련한 다양한 사례 조사 및 체험을 통해 지식재산권의 창출, 보호, 활용을 이해하고 실천한다."], ["9기가03-07", "재료의 종류와 특성을 이해하며, 목적에 맞는 재료를 선택하고, 안전한 가공 방법을 실천한다."], ["9기가03-08", "설계의 가치와 필요성을 인식하고, 제도의 기본 통칙에 따라 도면을 작성한다."], ["9기가03-09", "제품의 제작 순서를 이해하고 올바른 도구를 선택하여 제품을 안전하게 제작하고 평가한다."], ["9기가03-10", "친환경 에너지 자원의 특성을 이해하고, 종류와 활용 사례를 조사하여 친환경 에너지 개발의 중요성을 인식한다."], ["9기가03-11", "에너지와 관련된 문제를 발견하고 창의적인 해결방안을 탐색하여 실현하고 평가한다."], ["9기가03-12", "다양한 수송 수단과 물류 체제를 이해하고 발달과정 및 특징과 혁신적인 활용 사례를 조사하여 수송 분야의 발달을 전망한다."], ["9기가03-13", "수송 수단 및 물류 체제와 관련된 문제를 이해하고 해결방안을 탐색하여 실현하고 평가한다."]]}, {"u": "지속가능한 기술과 융합", "s": [["9기가04-01", "건설기술의 개념 및 발달과정, 건설 구조물의 종류와 특성을 이해하고, 건설 구조물의 혁신사례를 탐구함으로써 건설기술의 중요성을 인식한다."], ["9기가04-02", "건설 구조물의 종류에 따른 계획, 설계, 시공, 유지관리 방법을 탐구하고 건설과정의 중요성을 이해하며 건설 구조물의 가치를 인식한다."], ["9기가04-03", "사용자 요구 및 주어진 환경과 조건을 충족하는 지속가능한 건설 구조물의 모형을 설계⋅제작 및 평가한다."], ["9기가04-04", "전기⋅전자 부품의 종류와 기능을 이해하고 기능에 맞는 부품을 선택하여 문제를 해결하기 위한 간단한 회로를 구성하고 제작 및 평가한다."], ["9기가04-05", "정보통신과 인공지능 기술의 활용 사례를 탐구하고, 정보통신과 인공지능 기술이 우리 삶에 미치는 영향을 다양한 관점에서 평가한다."], ["9기가04-06", "정보통신과 인공지능 기술 관련 문제를 이해하고 해결 방안을 탐색, 실현, 평가함으로써 긍정적인 문제 해결 태도를 갖는다."], ["9기가04-07", "기계의 구성 요소 및 동력 전달 장치의 종류와 특징을 이해하고, 작동 원리에 맞는 기계요소를 선택하여 평가한다."], ["9기가04-08", "다양한 기계요소와 동력 전달 방법을 활용하여 주어진 문제를 해결할 수 있는 운동 물체를 안전하게 제작하고 평가한다."], ["9기가04-09", "로봇에 활용되고 있는 제어 및 자동화 기술 등을 탐구하여 간단한 로봇을 제작하고 평가함으로써 창조에 대한 자신감을 갖는다."], ["9기가04-10", "인간의 건강과 생명 연장을 위해 의료 분야에서 활용되는 생명기술 사례를 조사하고, 생명기술이 개인과 사회에 미친 영향을 평가한다."], ["9기가04-11", "생명기술을 이해하며, 이와 관련된 문제의 해결 방안을 탐색, 실현, 평가하고, 생명 존중 및 윤리적 태도를 갖는다."], ["9기가04-12", "기술적 문제에 대한 도전적 태도로 다양한 분야에 활용되고 있는 융합 기술의 사례를 탐구하고 미래의 기술 변화를 전망한다."], ["9기가04-13", "긍정적이고 공감하는 문제 해결 태도를 바탕으로 지속가능한 발전과 혁신을 위해 융합 기술 문제를 해결하고 과정과 결과를 평가한다."]]}]};
+  const unitsOf = sj => CURRICULUM[sj] || [];
+  const cls = { obs: false, ev: false, nx: false, link: false, subj: 'sci', std: ['9과17-03'] };
+  try { Object.assign(cls, JSON.parse(localStorage.getItem('tamgulog-class') || '{}')); } catch (e) {}
+  if (!CURRICULUM[cls.subj]) cls.subj = 'sci';
+  if (!Array.isArray(cls.std)) cls.std = cls.std ? [cls.std] : [];
+  const codesOf = sj => unitsOf(sj).flatMap(u => u.s.map(x => x[0]));
+  cls.std = cls.std.filter(c => codesOf(cls.subj).includes(c));
+  delete cls.unit;
+  // 고른 성취기준이 속한 단원 이름들
+  const stdUnits = () => unitsOf(cls.subj).filter(u => u.s.some(x => cls.std.includes(x[0]))).map(u => u.u);
+  subj = cls.subj;
+  const saveCls = () => { try { localStorage.setItem('tamgulog-class', JSON.stringify(cls)); } catch (e) {} };
+  let STEPS = KEYS;
+  const activeKeys = () => STEPS;
+  const isDaily = () => STEPS.length === 1;
+  const DAILY_PH = '오늘 수업에서 궁금했던 점을 한 줄로 적어 보세요.';
   const MAX_HINTS = 2;
   const MAX_CHAT = 6;
   let hintsUsed = 0;
@@ -1574,14 +1652,19 @@ tbody tr:focus-visible {
 
   function drawFields() {
     const t = T[subj];
-    $('studentMeta').textContent = SUBJ_META[subj];
-    $('fields').innerHTML = KEYS.map((k, i) => `
+    $('studentTitle').textContent = isDaily() ? '오늘의 궁금증' : '오늘의 탐구 기록';
+    $('v-student').classList.toggle('mode-daily', isDaily());
+    $('v-student').classList.toggle('no-link', !cls.link);
+    $('v-student').classList.toggle('no-coach', STEPS.length < 2);
+    $('fields').innerHTML = isDaily()
+      ? `<div class="field active" data-step="1"><textarea id="f-q" aria-label="궁금한 점" placeholder="${esc(DAILY_PH)}"></textarea></div>`
+      : STEPS.map((k, i) => `
       <div class="field${i === activeStep ? ' active' : ''}" data-step="${i}">
         <textarea id="f-${k}" aria-label="${esc(t[k][0])}" placeholder="${esc(t[k][1])}"></textarea>
       </div>
     `).join('');
 
-    KEYS.forEach(k => {
+    activeKeys().forEach(k => {
       const el = $('f-' + k);
       el.value = draft[k];
       el.addEventListener('input', () => {
@@ -1599,7 +1682,7 @@ tbody tr:focus-visible {
 
   function drawStepTabs() {
     const t = T[subj];
-    $('stepTabs').innerHTML = KEYS.map((k, i) => {
+    $('stepTabs').innerHTML = STEPS.map((k, i) => {
       const filled = draft[k].trim().length > 0;
       return `<button type="button" class="step-tab" role="tab" data-step="${i}" aria-selected="${i === activeStep ? 'true' : 'false'}"><span>${i + 1}. ${esc(t[k][0])}</span>${filled ? CHECK_SVG : ''}</button>`;
     }).join('');
@@ -1608,14 +1691,14 @@ tbody tr:focus-visible {
       btn.addEventListener('click', () => {
         activeStep = Number(btn.dataset.step);
         updateStepView();
-        $('f-' + KEYS[activeStep]).focus();
+        $('f-' + STEPS[activeStep]).focus();
       });
     });
   }
 
   function drawSummary() {
     const t = T[subj];
-    $('summaryList').innerHTML = KEYS.map((k, i) => {
+    $('summaryList').innerHTML = STEPS.map((k, i) => {
       const val = draft[k].trim();
       return `
         <div class="summary-item" data-jump="${i}" tabindex="0" role="button">
@@ -1629,7 +1712,7 @@ tbody tr:focus-visible {
       const jump = () => {
         activeStep = Number(el.dataset.jump);
         updateStepView();
-        $('f-' + KEYS[activeStep]).focus();
+        $('f-' + STEPS[activeStep]).focus();
       };
       el.addEventListener('click', jump);
       el.addEventListener('keydown', e => {
@@ -1642,14 +1725,19 @@ tbody tr:focus-visible {
   }
 
   function updateStepView() {
+    if (isDaily()) {
+      $('submit').hidden = false;
+      $('nextStep').hidden = true;
+      return;
+    }
     document.querySelectorAll('.field[data-step]').forEach((el, i) => {
       el.classList.toggle('active', i === activeStep);
     });
-    const key = KEYS[activeStep];
+    const key = STEPS[activeStep];
     $('stepHint').textContent = T[subj][key][1];
     $('prevStep').disabled = activeStep === 0;
-    $('nextStep').hidden = activeStep === KEYS.length - 1;
-    $('submit').hidden = activeStep !== KEYS.length - 1;
+    $('nextStep').hidden = activeStep === STEPS.length - 1;
+    $('submit').hidden = activeStep !== STEPS.length - 1;
     drawStepTabs();
   }
 
@@ -1660,11 +1748,11 @@ tbody tr:focus-visible {
   }
 
   function onInput() {
-    if (!start && KEYS.some(k => draft[k].length > 0)) {
+    if (!start && activeKeys().some(k => draft[k].length > 0)) {
       start = Date.now();
       tick = setInterval(drawTimer, 500);
     }
-    const all = KEYS.every(k => draft[k].trim().length > 0);
+    const all = STEPS.every(k => draft[k].trim().length > 0);
     updateCoachUI(all);
     drawStepTabs();
   }
@@ -1678,7 +1766,7 @@ tbody tr:focus-visible {
   }
 
   function drawTimer() {
-    const r = durationMinutes * 60 - secs();
+    const r = Math.round(durationMinutes * 60) - secs();
     const el = $('timer');
     const value = Math.abs(r);
     el.textContent = (r < 0 ? '+' : '') + String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
@@ -1689,21 +1777,51 @@ tbody tr:focus-visible {
     if (activeStep > 0) {
       activeStep--;
       updateStepView();
-      $('f-' + KEYS[activeStep]).focus();
+      $('f-' + STEPS[activeStep]).focus();
     }
   });
 
   $('nextStep').addEventListener('click', () => {
-    if (activeStep < KEYS.length - 1) {
+    if (activeStep < STEPS.length - 1) {
       activeStep++;
       updateStepView();
-      $('f-' + KEYS[activeStep]).focus();
+      $('f-' + STEPS[activeStep]).focus();
     }
   });
 
   $('duration').addEventListener('change', e => {
     durationMinutes = Number(e.target.value) || 3;
     drawTimer();
+  });
+
+  const DEMO_SAMPLE = {
+    sci: {
+      obs: '공기청정기를 켠 3교시 전후로 교실 습도는 58%에서 52%로 내려갔고, 온도는 23℃로 거의 그대로였다.',
+      q: '공기청정기 사용 전후 교실의 습도나 온도는 얼마나 달라질까?',
+      ev: '오늘 한 번 잰 값이라 창문을 연 시간이나 교실에 있던 학생 수가 영향을 줬을 수도 있다.',
+      nx: '3주 동안 쉬는 시간마다 습도·온도를 기록하고, 온도·습도 차이에 따라 우리 반이 느끼는 쾌적함이 달라지는지 비교하기'
+    },
+    soc: {
+      obs: '지역 인구 통계표에서 최근 10년 동안 우리 지역 20대 인구가 이웃 도시보다 더 많이 줄어든 것을 확인했다.',
+      q: '우리 지역 20대가 다른 지역으로 옮기는 까닭은 일자리 때문일까, 주거나 교통 때문일까?',
+      ev: '아직 전출 사유 자료를 보지 않아서, 일자리 때문이라는 것은 지금 내 짐작이다.',
+      nx: '다음 시간에 시청 통계 자료에서 연령별 전출 사유를 찾아 일자리·주거·교육 비율을 비교하기'
+    },
+    tech: {
+      obs: '1mm 철사 고리에 3kg 가방을 걸었더니 3번 모두 10초 안에 고리가 휘어 가방이 떨어졌다.',
+      q: '고리 두께와 모양을 바꾸면 3kg 가방을 휘지 않고 오래 걸어 둘 수 있을까?',
+      ev: '같은 가방으로 3번 시험한 결과다. 고리가 얇고 끝이 짧아서 힘을 못 버티는 것 같다.',
+      nx: '2mm 고리와 L자 고리를 만들어 같은 3kg 가방으로 1분 동안 걸어 두고 휘는 정도를 비교하기'
+    }
+  };
+
+  $('fillDemoBtn').addEventListener('click', () => {
+    const s = DEMO_SAMPLE[subj];
+    KEYS.forEach(k => { draft[k] = s[k]; });
+    activeStep = Math.max(0, STEPS.indexOf('q'));
+    $('done').innerHTML = '';
+    drawFields();
+    if ($('f-' + STEPS[activeStep])) $('f-' + STEPS[activeStep]).focus();
   });
 
   // Rule-based hints synced with data/question-pairs/*.md
@@ -1766,7 +1884,9 @@ tbody tr:focus-visible {
       }
     }
     c.push(['생각 단서', CARD[subj], '교과 생각 단서 카드']);
-    return c.find(h => !shown.includes(h[1])) || c[c.length - 1];
+    const on = { '관찰': 'obs', '질문': 'q', '근거·생각': 'ev', '다음 계획': 'nx' };
+    const cc = c.filter(h => !on[h[0]] || STEPS.includes(on[h[0]]));
+    return cc.find(h => !shown.includes(h[1])) || cc[cc.length - 1];
   }
 
   // ---- AI 코치: 힌트 최대 2회 + 원하면 이야기하기 ----
@@ -1793,7 +1913,7 @@ tbody tr:focus-visible {
   }
 
   function updateCoachUI(allIn) {
-    const all = allIn ?? KEYS.every(k => draft[k].trim().length > 0);
+    const all = allIn ?? STEPS.every(k => draft[k].trim().length > 0);
     const hintsLeft = MAX_HINTS - hintsUsed;
     const chatLeft = MAX_CHAT - chatTurns;
     const ai = coachMode === 'ai';
@@ -1807,15 +1927,12 @@ tbody tr:focus-visible {
     $('chatSend').disabled = coachBusy;
     $('chatIn').disabled = coachBusy;
     $('hintCue').textContent = !all
-      ? '4개 항목을 모두 직접 쓰면 코치를 쓸 수 있어요.'
-      : talking && chatLeft <= 0
-        ? '이번 기록의 코치 대화를 마쳤어요. 스스로 다듬어 보세요.'
-        : talking
-          ? '개념이나 방법을 물어도 돼요. 기록 문장은 스스로 정리해 보세요.'
-          : `힌트는 최대 ${MAX_HINTS}회 볼 수 있어요. 더 이야기하고 싶으면 "코치와 이야기하기"를 눌러요.`;
+      ? '항목을 모두 쓰면 열려요.'
+      : talking && chatLeft <= 0 ? '대화를 마쳤어요.' : '';
+    $('hintCue').hidden = !$('hintCue').textContent;
     $('modeLine').textContent = coachNote || (ai
       ? 'AI 코치가 연결되어 있어요.'
-      : coachMode === 'rule' ? '규칙 기반 코치로 동작 중이에요. 이야기하기는 AI가 연결되면 쓸 수 있어요.' : '');
+      : coachMode === 'rule' ? '규칙 기반 코치로 동작 중이에요.' : '');
   }
 
   function renderChat() {
@@ -1852,6 +1969,7 @@ tbody tr:focus-visible {
         record: rec,
         prev: PREV[subj],
         focus: coachFocus,
+        standard: cls.std.slice(0, 5),
         hintsGiven: chat.filter(m => m.kind === 'hint').map(m => m.text),
         history: mode === 'chat' ? chat.filter(m => m.kind !== 'hint').map(m => ({ role: m.role, text: m.text })) : []
       }),
@@ -1944,7 +2062,7 @@ tbody tr:focus-visible {
 
   $('submit').addEventListener('click', () => {
     const v = vals();
-    const empty = KEYS.filter(k => !v[k]).map(k => T[subj][k][0]);
+    const empty = activeKeys().filter(k => !v[k]).map(k => (isDaily() ? '궁금한 점' : T[subj][k][0]));
     if (empty.length) {
       $('done').innerHTML = `<div class="status-msg warn" role="status">아직 비어 있는 항목: ${esc(empty.join(', '))}</div>`;
       return;
@@ -1955,10 +2073,12 @@ tbody tr:focus-visible {
       ok: true,
       subject: subj,
       t: secs(),
+      unit: stdUnits().join('·'),
+      std: cls.std.slice(),
       q: v.q,
-      nx: v.nx,
-      obs: v.obs,
-      ev: v.ev,
+      nx: STEPS.includes('nx') ? v.nx : '',
+      obs: STEPS.includes('obs') ? v.obs : '',
+      ev: STEPS.includes('ev') ? v.ev : '',
       hints: hintsUsed,
       chats: chatTurns,
       flag: flagged,
@@ -1978,7 +2098,7 @@ tbody tr:focus-visible {
     sel = 26;
     try { localStorage.setItem('tamgulog-me', JSON.stringify(rec)); } catch (e) {}
     clearInterval(tick);
-    $('done').innerHTML = `<div class="status-msg" role="status">제출했어요 · 소요 ${fmt(rec.t)} · 힌트 ${rec.hints}회${rec.chats ? ` · 대화 ${rec.chats}턴` : ''}. <a href="#teacher">교사 학급 보기</a>에서 확인해 보세요.</div><div class="done-actions"><button type="button" class="ghost small" id="newRec">새 기록 쓰기</button></div>`;
+    $('done').innerHTML = `<div class="status-msg" role="status">제출했어요 · 소요 ${fmt(rec.t)}${STEPS.length < 2 ? '' : ` · 힌트 ${rec.hints}회${rec.chats ? ` · 대화 ${rec.chats}턴` : ''}`}.</div><div class="done-actions"><button type="button" class="ghost small" id="newRec">새 기록 쓰기</button></div>`;
     $('newRec').addEventListener('click', resetRecord);
   });
 
@@ -1987,20 +2107,27 @@ tbody tr:focus-visible {
     resetCoach(); flagged = 0; activeStep = 0;
     clearInterval(tick); tick = null; start = null;
     $('done').innerHTML = '';
-    $('timer').textContent = String(durationMinutes).padStart(2, '0') + ':00';
-    $('timer').classList.remove('over');
+    drawTimer();
     drawFields();
   }
 
-  $('subj').addEventListener('change', e => {
-    KEYS.forEach(k => {
-      const field = $('f-' + k);
-      if (field) draft[k] = field.value;
-    });
-    subj = e.target.value;
-    resetCoach();
-    drawFields();
-  });
+  function resetDemo() {
+    try { localStorage.removeItem('tamgulog-me'); } catch (e) {}
+    const idx = ROWS.findIndex(r => r.no === 26);
+    if (idx >= 0) ROWS.splice(idx, 1);
+    currentFilter = 'all';
+    searchQuery = '';
+    if ($('studentSearch')) $('studentSearch').value = '';
+    currentPage = 0;
+    sel = 9;
+    resetRecord();
+    drawTeacher();
+    drawDetail();
+    drawTimeline();
+    $('done').innerHTML = '<div class="status-msg" role="status">시연 데이터를 초기 상태(25명)로 되돌렸습니다.</div>';
+  }
+
+  $('resetDemoBtn').addEventListener('click', resetDemo);
 
   const N = [
     '김하늘','이도윤','박서준','최지우','정하은','강민준','조예린','윤시우','장서아','임주원',
@@ -2120,6 +2247,8 @@ tbody tr:focus-visible {
     `;
 
     drawFilterChips();
+    drawModePick();
+    $('tbl').classList.toggle('daily', !cls.nx);
 
     const filtered = getFilteredRows();
     const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -2207,7 +2336,7 @@ tbody tr:focus-visible {
           </div>
           <span class="tag no">미제출</span>
         </div>
-        <p class="cue" style="margin-top:14px">아직 기록을 제출하지 않았습니다. 다음 수업 시작 때 지난 기록 확인을 안내해 주세요.</p>
+        
       `;
       return;
     }
@@ -2231,37 +2360,25 @@ tbody tr:focus-visible {
           </div>
         </div>
       `
-      : '<p class="cue" style="margin-top:12px">AI 코치 없이 스스로 작성한 기록입니다.</p>';
+      : '';
 
     panel.innerHTML = `
       <div class="detail-head">
         <div>
           <h3>${r.no}번 ${esc(r.name)}</h3>
-          <p class="detail-meta">소요 ${fmt(r.t)} · AI 힌트 ${r.hints}회${r.chats ? ' · 대화 ' + r.chats + '턴' : ''} · ${r.lv ? '질문 ' + r.lv + '단계' : '미채점'}</p>
+          <p class="detail-meta">소요 ${fmt(r.t)} · AI 힌트 ${r.hints}회${r.chats ? ' · 대화 ' + r.chats + '턴' : ''} · ${r.lv ? '질문 ' + r.lv + '단계' : '미채점'}${(Array.isArray(r.std) ? r.std.length : r.std) ? ' · ' + esc([].concat(r.std).join(', ')) : ''}</p>
         </div>
         ${r.flag ? '<span class="tag flag">신고 확인 필요</span>' : ''}
       </div>
 
       ${compareBlock}
 
-      <dl class="detail-dl">
-        <div class="detail-dl-row">
-          <dt>관찰</dt>
-          <dd>${esc(r.obs)}</dd>
-        </div>
-        <div class="detail-dl-row">
-          <dt>근거와 현재 생각</dt>
-          <dd>${esc(r.ev)}</dd>
-        </div>
-        <div class="detail-dl-row">
-          <dt>다음 계획</dt>
-          <dd>${esc(r.nx)}</dd>
-        </div>
-      </dl>
+      ${!(r.obs || r.ev || r.nx) ? '' : `<dl class="detail-dl">
+        ${[['관찰', r.obs, 'obs'], ['근거와 현재 생각', r.ev, 'ev'], ['다음 계획', r.nx, 'nx']].filter(x => x[1] && cls[x[2]]).map(x => `<div class="detail-dl-row"><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}
+      </dl>`}
 
       <div class="lv-box">
         <h4>질문 단계 채점 (교사)</h4>
-        <p class="cue">구체성·근거 연결·후속 질문 기준으로 판단합니다. AI는 점수를 매기지 않습니다.</p>
         <div class="lv-pick" role="group" aria-label="질문 단계 선택">
           ${[1, 2, 3].map(n => `<button type="button" class="chip" data-lv="${n}" aria-pressed="${r.lv === n ? 'true' : 'false'}">${n}단계</button>`).join('')}
         </div>
@@ -2314,12 +2431,20 @@ tbody tr:focus-visible {
   /* ---------- 학생부 기초 자료 (교사 화면 전용) ----------
      교사가 채점한 질문 단계와 차시별 기록을 사실 중심으로 모아 보여 주고, 규칙으로 초안 문장을 만든다.
      AI가 쓴 문장이 아니며 학생에게는 보이지 않는다. 기재 여부와 문장은 교사가 정한다. */
-  const SB_TOPIC = '기권과 날씨 단원의 습도 탐구';
+  const SB_TOPIC = {
+    sci: '기권과 날씨 단원의 습도 탐구',
+    soc: '사회·지역 문제 탐구',
+    tech: '기술적 문제 해결 탐구'
+  };
+
+  function isHumidityContinuity(r) {
+    return (r.subject || 'sci') === 'sci' && /습도|창문|물방울|증발|이슬|빨래|가습기|정전기/.test((r.q || '') + ' ' + (r.obs || ''));
+  }
 
   function sessionsOf(r) {
     const plain = t => String(t || '').replace(/<\/?mark>/g, '');
     const cur = { d: '4차시', lv: r.lv || 0, h: r.hints || 0, q: r.q, obs: r.obs, ev: r.ev, nx: r.nx, fb: r.fb };
-    if (r.no === 1 || r.no === 26) {
+    if (r.no === 1 || (r.no === 26 && isHumidityContinuity(r))) {
       const prior = TL.slice(0, 3).map(t => ({ d: t.d.split(' · ')[0], lv: t.lv, h: t.h, q: plain(t.q), obs: t.obs, ev: t.ev, nx: t.nx, fb: t.fb }));
       return [...prior, cur];
     }
@@ -2336,15 +2461,19 @@ tbody tr:focus-visible {
     const ss = sessionsOf(r);
     const first = ss[0];
     const last = ss[ss.length - 1];
+    const topic = r.unit && r.no === 26 ? `${r.unit} 단원`
+      : r.no === 26 && !isHumidityContinuity(r)
+      ? ({ sci: '과학 탐구', soc: '사회·지역 문제 탐구', tech: '기술적 문제 해결 탐구' }[r.subject || 'sci'])
+      : SB_TOPIC[r.subject || 'sci'];
     const out = [];
     if (ss.length > 1) {
-      if (first.q !== last.q) out.push(`${SB_TOPIC} 활동에서 "${first.q}"라는 질문으로 시작하여 ${ss.length}차시에 걸쳐 "${last.q}"로 질문을 바꾸어 나감.`);
-      else out.push(`${SB_TOPIC} 활동에서 "${last.q}"라는 질문으로 ${ss.length}차시에 걸쳐 탐구를 이어 감.`);
+      if (first.q !== last.q) out.push(`${topic} 활동에서 "${first.q}"라는 질문으로 시작하여 ${ss.length}차시에 걸쳐 "${last.q}"로 질문을 바꾸어 나감.`);
+      else out.push(`${topic} 활동에서 "${last.q}"라는 질문으로 ${ss.length}차시에 걸쳐 탐구를 이어 감.`);
       const lvs = ss.map(t => t.lv).filter(Boolean);
       if (lvs.length > 1 && lvs[lvs.length - 1] > lvs[0]) out.push(`질문 단계가 ${lvs[0]}단계에서 ${lvs[lvs.length - 1]}단계로 높아져 ${SB_LV[last.lv] || ''}.`);
       else out.push(`${SB_LV[last.lv] || ''}.`);
     } else {
-      out.push(`${SB_TOPIC} 활동에서 "${last.q}"라는 질문을 세우고 ${SB_LV[last.lv] || ''}.`);
+      out.push(`${topic} 활동에서 "${last.q}"라는 질문을 세우고 ${SB_LV[last.lv] || ''}.`);
     }
     if (last.ev) out.push(`근거로 "${last.ev}"를 제시함.`);
     if (last.nx) out.push(`다음 탐구로 "${last.nx}"를 계획함.`);
@@ -2357,20 +2486,20 @@ tbody tr:focus-visible {
       <li><b>${esc(t.d)} · ${t.lv ? '질문 ' + t.lv + '단계 (교사 채점)' : '미채점'} · ${t.h ? 'AI 힌트 ' + t.h + '회' : '스스로 작성'}</b>${esc(t.q)}${t.fb ? `<br><span class="cue">교사 피드백: ${esc(t.fb)}</span>` : ''}</li>`).join('');
     const scored = Boolean(r.lv);
     return `
-      <div class="sb-box" id="sbBox">
-        <h4>학생부 기초 자료 (교사용)</h4>
-        <p class="cue">학생에게는 보이지 않습니다. 교사가 채점한 질문 단계와 차시별 기록을 규칙으로 정리한 초안이며, AI가 쓴 문장이 아닙니다. 기재 전에 학생부 기재요령과 학교 지침을 확인하고, 사실과 다른 부분은 고쳐 쓰세요.</p>
+      <details class="sb-box" id="sbBox"${r.sb ? ' open' : ''}>
+        <summary>학생부 기초 자료 (교사용)</summary>
+        <p class="cue">교사 채점과 기록을 규칙으로 정리한 초안입니다. 기재 전 학교 지침을 확인하세요.</p>
         <ul class="sb-list">${facts}</ul>
         <div class="sb-actions">
           <button type="button" class="ghost small" id="sbMake"${scored ? '' : ' disabled'}>초안 만들기</button>
         </div>
         ${scored ? '' : '<p class="cue">질문 단계를 먼저 채점하면 초안을 만들 수 있어요.</p>'}
-        <label for="sbIn" class="cue" style="display:block;margin-top:10px">기초 자료 초안 (직접 고쳐 쓸 수 있어요)</label>
+        <label for="sbIn" class="cue" style="display:block;margin-top:10px">초안</label>
         <textarea id="sbIn" rows="6" placeholder="초안 만들기를 누르거나 직접 적어 보세요.">${esc(r.sb || '')}</textarea>
         <div class="sb-meta"><span id="sbCount"></span><span id="sbMsg" role="status"></span></div>
         <div class="sb-actions"><button type="button" class="small" id="sbCopy">복사</button></div>
-        <label class="sb-ok"><input type="checkbox" id="sbOk"${r.sbOk ? ' checked' : ''}> 교사가 확인했어요 (사실과 맞는지 확인함)</label>
-      </div>
+        <label class="sb-ok"><input type="checkbox" id="sbOk"${r.sbOk ? ' checked' : ''}> 사실 확인함</label>
+      </details>
     `;
   }
 
@@ -2425,23 +2554,44 @@ tbody tr:focus-visible {
 
   function drawTimeline() {
     let entries = TL.slice();
+    let metaText = '예시 학생 · 중3 과학 · 습도 탐구 (1~4차시)';
+    const subjLabel = { sci: '중3 과학', soc: '중3 사회', tech: '중3 기술' };
     try {
       const me = JSON.parse(localStorage.getItem('tamgulog-me') || 'null');
-      if (me && me.q && me.subject === 'sci') {
-        entries = [...TL.slice(0, 3), {
-          d: '4차시 · 방금 제출 (체험)',
+      if (me && me.q) {
+        const ownEntry = {
+          d: `4차시 · 방금 제출 (체험 · ${subjLabel[me.subject] || '과학'})`,
           lv: me.lv || 0,
           h: me.hints || 0,
-          from: '3차시',
+          from: me.subject === 'sci' ? '3차시' : '',
           q: me.q,
           obs: me.obs,
           ev: me.ev,
           nx: me.nx,
           fb: me.fb,
           own: true
-        }];
+        };
+        if (me.subject === 'sci') {
+          entries = [...TL.slice(0, 3), ownEntry];
+          metaText = '나 (체험) · 중3 과학 · 습도 탐구 이어쓰기 (1~4차시)';
+        } else {
+          entries = [ownEntry, ...TL];
+          metaText = `나 (체험) · ${subjLabel[me.subject] || ''} 방금 제출 기록 + 과학 예시 타임라인`;
+        }
       }
     } catch (e) {}
+    const plain = t => String(t || '').replace(/<\/?mark>/g, '');
+    $('timelineTitle').textContent = cls.link ? '내 탐구 타임라인' : '내 질문 모음';
+    $('qchartSheet').hidden = !cls.link;
+    document.querySelector('.rubric-card').hidden = !cls.link;
+    if (!cls.link) {
+      $('tl').className = 'qlist';
+      $('tl').innerHTML = entries.slice().reverse().map(t => `
+        <li><span class="d">${esc(t.d.split(' · ')[0])}${t.own ? ' · 방금 제출' : ''}</span>${esc(plain(t.q))}${t.fb ? `<div class="fb">선생님: ${esc(t.fb)}</div>` : ''}</li>
+      `).join('');
+      return;
+    }
+    $('tl').className = 'tl';
 
     const lvLabel = t => t.lv ? `질문 ${t.lv}단계` : '교사 채점 전';
 
@@ -2465,14 +2615,80 @@ tbody tr:focus-visible {
         </div>
         <div class="q">${t.own ? esc(t.q) : t.q}</div>
         <dl>
-          <dt>관찰</dt><dd>${esc(t.obs)}</dd>
-          <dt>근거·생각</dt><dd>${esc(t.ev)}</dd>
-          <dt>다음 계획</dt><dd>${esc(t.nx)}</dd>
+          ${t.obs ? `<dt>관찰</dt><dd>${esc(t.obs)}</dd>` : ''}
+          ${t.ev ? `<dt>근거·생각</dt><dd>${esc(t.ev)}</dd>` : ''}
+          ${t.nx ? `<dt>다음 계획</dt><dd>${esc(t.nx)}</dd>` : ''}
         </dl>
         ${t.fb ? `<div class="fb">선생님: ${esc(t.fb)}</div>` : ''}
       </li>
     `).join('');
   }
+
+  function drawModePick() {
+    document.querySelectorAll('[data-item]').forEach(b => b.setAttribute('aria-pressed', cls[b.dataset.item] ? 'true' : 'false'));
+    document.querySelector('[data-link]').setAttribute('aria-pressed', cls.link ? 'true' : 'false');
+    $('setSubj').value = cls.subj;
+    $('stdPanel').innerHTML = unitsOf(cls.subj).map((u, ui) => `
+      <div class="std-unit">
+        <label class="u"><input type="checkbox" data-unit="${ui}">${esc(u.u)}</label>
+        ${u.s.map(([c, t]) => `<label><input type="checkbox" data-std="${esc(c)}"${cls.std.includes(c) ? ' checked' : ''}><span><span class="code">[${esc(c)}]</span> ${esc(t)}</span></label>`).join('')}
+      </div>`).join('');
+    drawStdSum();
+  }
+
+  function drawStdSum() {
+    $('stdSum').textContent = cls.std.length
+      ? `${cls.std.length}개 선택 · ${cls.std.map(c => '[' + c + ']').join(' ')}`
+      : '선택 안 함 (AI가 학생 기록과 가까운 성취기준을 찾음)';
+    unitsOf(cls.subj).forEach((u, ui) => {
+      const box = $('stdPanel').querySelector(`[data-unit="${ui}"]`);
+      const n = u.s.filter(x => cls.std.includes(x[0])).length;
+      box.checked = n === u.s.length;
+      box.indeterminate = n > 0 && n < u.s.length;
+    });
+  }
+
+  $('stdPanel').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.unit !== undefined) {
+      const codes = unitsOf(cls.subj)[Number(t.dataset.unit)].s.map(x => x[0]);
+      cls.std = t.checked ? [...new Set(cls.std.concat(codes))] : cls.std.filter(c => !codes.includes(c));
+      $('stdPanel').querySelectorAll('[data-std]').forEach(b => { b.checked = cls.std.includes(b.dataset.std); });
+    } else if (t.dataset.std) {
+      cls.std = t.checked ? [...new Set(cls.std.concat(t.dataset.std))] : cls.std.filter(c => c !== t.dataset.std);
+    }
+    const order = codesOf(cls.subj);
+    cls.std.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    saveCls();
+    drawStdSum();
+  });
+
+  document.addEventListener('click', e => {
+    if ($('stdPick').open && !$('stdPick').contains(e.target)) $('stdPick').open = false;
+  });
+
+  function applyMode() {
+    STEPS = KEYS.filter(k => k === 'q' || cls[k]);
+    subj = cls.subj;
+    $('navTimeline').textContent = cls.link ? '내 타임라인' : '내 질문 모음';
+    activeStep = Math.max(0, STEPS.indexOf('q'));
+    resetCoach();
+    drawFields();
+    drawModePick();
+  }
+
+  function changeCls(patch) {
+    KEYS.forEach(k => { const f = $('f-' + k); if (f) draft[k] = f.value; });
+    Object.assign(cls, patch);
+    saveCls();
+    applyMode();
+    drawTeacher();
+    drawDetail();
+  }
+
+  document.querySelectorAll('[data-item]').forEach(b => b.addEventListener('click', () => changeCls({ [b.dataset.item]: !cls[b.dataset.item] })));
+  document.querySelector('[data-link]').addEventListener('click', () => changeCls({ link: !cls.link }));
+  $('setSubj').addEventListener('change', e => changeCls({ subj: e.target.value, std: [] }));
 
   function route() {
     const hash = location.hash.slice(1);
@@ -2494,7 +2710,7 @@ tbody tr:focus-visible {
   }
 
   window.addEventListener('hashchange', route);
-  drawFields();
+  applyMode();
   route();
   checkHealth();
 }
